@@ -301,9 +301,11 @@ def launch_setup(context):
     for topic, msg_type, mode in [
         ("/arm_controllers/joint_states", "sensor_msgs/msg/JointState", "recv"),
         ("/servo_node/delta_joint_cmds", "control_msgs/msg/JointJog", "send"),
-        ("/gripper/position", "std_msgs/msg/UInt16", "recv"),
+        ("/gripper/position_dual", "std_msgs/msg/Int16MultiArray", "recv"),
         ("/gripper/command_absolute", "std_msgs/msg/UInt16", "send"),
         ("/gripper/command_incremental", "std_msgs/msg/Int8", "send"),
+        ("/gripper/command_velocity_dual", "std_msgs/msg/Int16MultiArray", "send"),
+        ("/fastclick", "std_msgs/msg/UInt8", "send"),
         ("/joy_compressed", "kalman_interfaces/msg/ArmCompressed", "send"),
     ]:
         actions += [
@@ -336,7 +338,7 @@ def launch_setup(context):
                 ("new/target_vel/jaw", "target_vel/jaw"),
                 ("old/arm_controllers/joint_states", "/arm_controllers/joint_states"),
                 ("old/servo_node/delta_joint_cmds", "/servo_node/delta_joint_cmds"),
-                ("old/gripper/position", "/gripper/position"),
+                ("old/gripper/position_dual", "/gripper/position_dual"),
                 ("old/gripper/command_absolute", "/gripper/command_absolute"),
                 ("old/gripper/command_incremental", "/gripper/command_incremental"),
                 ("old/joy_compressed", "/joy_compressed"),

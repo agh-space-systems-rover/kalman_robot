@@ -4,6 +4,7 @@ import os
 from launch import LaunchDescription
 from launch.actions import IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch_ros.actions import Node
 
 
 def generate_launch_description():
@@ -12,6 +13,15 @@ def generate_launch_description():
             [
                 os.path.join(get_package_share_directory("kalman_arm"), "launch"),
                 "/arm_controller.launch.py",
+            ]
+        )
+    )
+
+    new_gripper = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            [
+                os.path.join(get_package_share_directory("kalman_arm_hardware"), "launch"),
+                "/gripper.launch.py",
             ]
         )
     )
@@ -63,6 +73,27 @@ def generate_launch_description():
         )
     )
 
+    joint_state_aggregator = Node(
+        package="joint_state_publisher",
+        executable="joint_state_publisher",
+        parameters=[
+            {
+                "rate": 30,
+                "source_list": [
+                    "/arm_controllers/joint_states",
+                    "/gripper/joint_states",
+                ],
+            }
+        ],
+    )
+
     return LaunchDescription(
-        [arm_controller, master, servo, move_group, trajectories, can_bridge]
+        [arm_controller,
+         new_gripper,
+         master,
+         servo,
+         move_group,
+         trajectories,
+         can_bridge,
+         joint_state_aggregator]
     )
