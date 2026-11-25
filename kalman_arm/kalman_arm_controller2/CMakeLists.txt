@@ -40,9 +40,10 @@ add_executable(gripper_node
   src/gripper/gripper_node.cpp
   src/gripper/gripper_main.cpp
 )
-target_link_libraries(gripper_node
-  kalman_can_core
+target_link_libraries(
+  gripper_node
   kalman_gripper_protocol
+  kalman_can_core
 )
 ament_target_dependencies(gripper_node
   rclcpp
