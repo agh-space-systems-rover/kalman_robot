@@ -17,6 +17,7 @@
 
 #include "can/i_can_interface.hpp"
 #include "gripper/gripper_can_protocol.hpp"
+#include "common/limits.hpp"
 
 namespace kalman_arm::gripper {
 
@@ -28,21 +29,16 @@ public:
 private:
   void onCanFrame(const can::CanFrame& frame);
   double degToUrdfRad(int16_t upper_deg, int16_t lower_deg) const;
-  int16_t clampUpper(int16_t deg) const;
-  int16_t clampLower(int16_t deg) const;
 
   std::unique_ptr<can::ICanInterface> can_;
   std::string can_iface_name_;
   std::string joint_name_;
 
   mutable std::mutex limits_mutex_;
-  int16_t upper_min_deg_{90};
-  int16_t upper_max_deg_{180};
-  int16_t lower_min_deg_{90};
-  int16_t lower_max_deg_{180};
+  Limits<int16_t> upper_limits_{900, 1800};
+  Limits<int16_t> lower_limits_{900, 1800};
 
-  double min_urdf_rad_{-0.10};
-  double max_urdf_rad_{1.57};
+  Limits<double> urdf_limits_{-0.10, 1.57};
   bool block_cmd_during_calib_{true};
 
   std::atomic<uint8_t> calib_status_{0};

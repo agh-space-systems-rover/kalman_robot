@@ -9,12 +9,12 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
 : Node("gripper_node"), can_(std::move(can_iface)) {
   can_iface_name_         = declare_parameter<std::string>("can_interface", "can0");
   joint_name_             = declare_parameter<std::string>("joint_name", "arm_joint_jaw");
-  upper_min_deg_          = static_cast<int16_t>(declare_parameter<int>("upper_min_deg", 90));
-  upper_max_deg_          = static_cast<int16_t>(declare_parameter<int>("upper_max_deg", 180));
-  lower_min_deg_          = static_cast<int16_t>(declare_parameter<int>("lower_min_deg", 90));
-  lower_max_deg_          = static_cast<int16_t>(declare_parameter<int>("lower_max_deg", 180));
-  min_urdf_rad_           = declare_parameter<double>("min_urdf_rad", -0.10);
-  max_urdf_rad_           = declare_parameter<double>("max_urdf_rad", 1.57);
+  upper_limits_.min       = static_cast<int16_t>(declare_parameter<int>("upper_min_deg", 900));
+  upper_limits_.max       = static_cast<int16_t>(declare_parameter<int>("upper_max_deg", 1800));
+  lower_limits_.min       = static_cast<int16_t>(declare_parameter<int>("lower_min_deg", 900));
+  lower_limits_.max       = static_cast<int16_t>(declare_parameter<int>("lower_max_deg", 1800));
+  urdf_limits_.min        = declare_parameter<double>("min_urdf_rad", -0.10);
+  urdf_limits_.max        = declare_parameter<double>("max_urdf_rad", 1.57);
   block_cmd_during_calib_ = declare_parameter<bool>("block_cmd_during_calib", true);
 
   // Telemetry and RViz publishers
@@ -35,8 +35,9 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
                              "Ignoring 0xE1: gripper calibration in progress");
         return;
       }
+
       can_->send(GripperCanProtocol::encodeSetPosition(
-        clampUpper(msg->data), clampLower(msg->data)));
+        upper_limits_.clamp(msg->data), lower_limits_.clamp(msg->data)));
     });
 
   // Per-servo command [upper_deg, lower_deg] -> 0xE1
@@ -52,7 +53,7 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
         return;
       }
       can_->send(GripperCanProtocol::encodeSetPosition(
-        clampUpper(msg->data[0]), clampLower(msg->data[1])));
+        upper_limits_.clamp(msg->data[0]), lower_limits_.clamp(msg->data[1])));
     });
 
   // Shared torque limit (0..1000) -> 0xE7
@@ -121,24 +122,14 @@ GripperNode::~GripperNode() {
   }
 }
 
-int16_t GripperNode::clampUpper(int16_t deg) const {
-  std::lock_guard<std::mutex> lock(limits_mutex_);
-  return std::clamp(deg, upper_min_deg_, upper_max_deg_);
-}
-
-int16_t GripperNode::clampLower(int16_t deg) const {
-  std::lock_guard<std::mutex> lock(limits_mutex_);
-  return std::clamp(deg, lower_min_deg_, lower_max_deg_);
-}
-
 double GripperNode::degToUrdfRad(int16_t upper_deg, int16_t lower_deg) const {
   int16_t u_min, u_max, l_min, l_max;
   {
     std::lock_guard<std::mutex> lock(limits_mutex_);
-    u_min = upper_min_deg_;
-    u_max = upper_max_deg_;
-    l_min = lower_min_deg_;
-    l_max = lower_max_deg_;
+    u_min = upper_limits_.min;
+    u_max = upper_limits_.max;
+    l_min = lower_limits_.min;
+    l_max = lower_limits_.max;
   }
   double avg_deg = 0.5 * (static_cast<double>(upper_deg) + static_cast<double>(lower_deg));
   double min_deg = 0.5 * (static_cast<double>(u_min) + static_cast<double>(l_min));
@@ -147,7 +138,7 @@ double GripperNode::degToUrdfRad(int16_t upper_deg, int16_t lower_deg) const {
   double clamped = std::clamp(avg_deg, min_deg, max_deg);
   double span    = std::max(1.0, max_deg - min_deg);
   double ratio   = (clamped - min_deg) / span;
-  return min_urdf_rad_ + ratio * (max_urdf_rad_ - min_urdf_rad_);
+  return urdf_limits_.min + ratio * (urdf_limits_.max - urdf_limits_.min);
 }
 
 void GripperNode::onCanFrame(const can::CanFrame& frame) {
@@ -192,13 +183,13 @@ void GripperNode::onCanFrame(const can::CanFrame& frame) {
         report->upper_max_deg > report->upper_min_deg &&
         report->lower_max_deg > report->lower_min_deg) {
       std::lock_guard<std::mutex> lock(limits_mutex_);
-      upper_min_deg_ = report->upper_min_deg;
-      upper_max_deg_ = report->upper_max_deg;
-      lower_min_deg_ = report->lower_min_deg;
-      lower_max_deg_ = report->lower_max_deg;
+      upper_limits_.min = report->upper_min_deg;
+      upper_limits_.max = report->upper_max_deg;
+      lower_limits_.min = report->lower_min_deg;
+      lower_limits_.max = report->lower_max_deg;
       RCLCPP_INFO(get_logger(),
                   "Calibration OK. New limits: upper=[%d, %d] deg, lower=[%d, %d] deg",
-                  upper_min_deg_, upper_max_deg_, lower_min_deg_, lower_max_deg_);
+                  upper_limits_.min, upper_limits_.max, lower_limits_.min, lower_limits_.max);
     }
 
     std_msgs::msg::UInt8 st_msg;
