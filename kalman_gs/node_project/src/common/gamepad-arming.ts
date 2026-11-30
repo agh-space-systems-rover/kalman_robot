@@ -6,6 +6,7 @@ import { ArmFkCommand } from './ros-interfaces';
 import { Topic } from 'roslib';
 
 const RATE = 10.0;
+const GRIPPER_VEL_SCALE = 200; // 200 * 0.1 deg/s = 20.0 deg/s
 
 enum AxisType {
   AXIS,
@@ -103,9 +104,26 @@ function translateGamepadToCommand({ type, input, mapping }: JointBind) {
       if (!('positiveButtonId' in input && 'negativeButtonId' in input)) {
         return 0;
       }
-      const pos = input.positiveButtonId;
       return mapping(readGamepads(input.positiveButtonId, 'arm') - readGamepads(input.negativeButtonId, 'arm'));
   }
+}
+
+function computeGripperDualVelocity(gripperInput: number, l1Pressed: boolean, r1Pressed: boolean): [number, number] {
+  const vel = Math.round(gripperInput * GRIPPER_VEL_SCALE);
+  if (vel === 0) {
+    return [0, 0];
+  }
+
+  if (l1Pressed && r1Pressed) {
+    return [vel, -vel];
+  }
+  if (l1Pressed) {
+    return [0, vel];
+  }
+  if (r1Pressed) {
+    return [vel, 0];
+  }
+  return [vel, vel];
 }
 
 let previousArmButtons = new Map<GamepadInput, number>();
@@ -137,15 +155,6 @@ function resetLockedJoints(msg: ArmFkCommand) {
   return msg;
 }
 
-function setFastclick(position: number) {
-  const fastclickTopic = new Topic({
-    ros: ros,
-    name: '/fastclick',
-    messageType: 'std_msgs/msg/UInt8'
-  });
-  fastclickTopic.publish({ data: position });
-}
-
 window.addEventListener('ros-connect', () => {
   const fkTopic = new Topic<ArmFkCommand>({
     ros: ros,
@@ -153,13 +162,25 @@ window.addEventListener('ros-connect', () => {
     messageType: 'kalman_interfaces/ArmFkCommand'
   });
 
+  const gripperVelDualTopic = new Topic({
+    ros: ros,
+    name: '/gripper/command_velocity_dual',
+    messageType: 'std_msgs/msg/Int16MultiArray'
+  });
+
   const fastclickTopic = new Topic({
     ros: ros,
     name: '/fastclick',
     messageType: 'std_msgs/msg/UInt8'
   });
 
+  let wasGripperMoving = false;
+
   setInterval(() => {
+    const gripperGripperInput = translateGamepadToCommand(jointInputMapping.gripper);
+    const l1Pressed = readGamepads('left-shoulder', 'arm') > 0.5;
+    const r1Pressed = readGamepads('right-shoulder', 'arm') > 0.5;
+
     let msg: ArmFkCommand = {
       joint_1: translateGamepadToCommand(jointInputMapping.joint_1),
       joint_2: translateGamepadToCommand(jointInputMapping.joint_2),
@@ -167,19 +188,30 @@ window.addEventListener('ros-connect', () => {
       joint_4: translateGamepadToCommand(jointInputMapping.joint_4),
       joint_5: translateGamepadToCommand(jointInputMapping.joint_5),
       joint_6: translateGamepadToCommand(jointInputMapping.joint_6),
-      gripper: translateGamepadToCommand(jointInputMapping.gripper)
+      gripper: 0
     };
 
-    if (readGamepads('right-shoulder', 'arm') > 0.5 && previousArmButtons['right-shoulder'] <= 0.5) {
-      currentAxisLockFocus = (currentAxisLockFocus % 6) + 1;
+    const [upperVel, lowerVel] = computeGripperDualVelocity(gripperGripperInput, l1Pressed, r1Pressed);
+    const isGripperMoving = upperVel !== 0 || lowerVel !== 0;
+
+    if (isGripperMoving || wasGripperMoving) {
+      gripperVelDualTopic.publish({ data: [upperVel, lowerVel] });
     }
-    if (readGamepads('left-shoulder', 'arm') > 0.5 && previousArmButtons['left-shoulder'] <= 0.5) {
-      currentAxisLockFocus = ((currentAxisLockFocus + 4) % 6) + 1;
+    wasGripperMoving = isGripperMoving;
+
+    if (gripperGripperInput === 0) {
+      if (r1Pressed && (previousArmButtons['right-shoulder'] ?? 0) <= 0.5) {
+        currentAxisLockFocus = (currentAxisLockFocus % 6) + 1;
+      }
+      if (l1Pressed && (previousArmButtons['left-shoulder'] ?? 0) <= 0.5) {
+        currentAxisLockFocus = ((currentAxisLockFocus + 4) % 6) + 1;
+      }
     }
-    if (readGamepads('x-button', 'arm') > 0.5 && previousArmButtons['x-button'] <= 0.5) {
+
+    if (readGamepads('x-button', 'arm') > 0.5 && (previousArmButtons['x-button'] ?? 0) <= 0.5) {
       fastclickTopic.publish({ data: 0 });
     }
-    if (readGamepads('b-button', 'arm') > 0.5 && previousArmButtons['b-button'] <= 0.5) {
+    if (readGamepads('b-button', 'arm') > 0.5 && (previousArmButtons['b-button'] ?? 0) <= 0.5) {
       fastclickTopic.publish({ data: 255 });
     }
 

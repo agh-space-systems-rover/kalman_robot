@@ -108,12 +108,14 @@ rover: # or 'station'
 
 station:
   topics:
-    - name: gripper/command_incremental
-      type: std_msgs/msg/Int8
+    - name: gripper/command_velocity_dual
+      type: std_msgs/msg/Int16MultiArray
       max_rate: 10
+      fields:
+        - path: data
       int_range:
-        min: -128
-        max: 127
+        min: -512
+        max: 511
     - name: joy_compressed
       type: kalman_interfaces/msg/ArmCompressed
       max_rate: 10
