@@ -16,8 +16,8 @@
 #include "std_srvs/srv/trigger.hpp"
 
 #include "can/i_can_interface.hpp"
-#include "gripper/gripper_can_protocol.hpp"
 #include "common/limits.hpp"
+#include "gripper/gripper_can_protocol.hpp"
 
 namespace kalman_arm::gripper {
 
@@ -27,6 +27,12 @@ public:
   ~GripperNode() override;
 
 private:
+  template <typename T>
+  struct Dual {
+    T upper{};
+    T lower{};
+  };
+
   void onCanFrame(const can::CanFrame& frame);
   double degToUrdfRad(int16_t upper_deg, int16_t lower_deg) const;
 
@@ -35,13 +41,19 @@ private:
   std::string joint_name_;
 
   mutable std::mutex limits_mutex_;
-  Limits<int16_t> upper_limits_{900, 1800};
-  Limits<int16_t> lower_limits_{900, 1800};
+  Dual<Limits<int16_t>> limits_{{900, 1800}, {900, 1800}};
 
   Limits<double> urdf_limits_{-0.10, 1.57};
   bool block_cmd_during_calib_{true};
 
   std::atomic<uint8_t> calib_status_{0};
+
+  rclcpp::TimerBase::SharedPtr vel_timer_;
+  std::mutex vel_mutex_;
+  Dual<double> target_01deg_{0.0, 0.0};
+  Dual<int16_t> vel_01deg_s_{0, 0};
+  bool target_initialized_{false};
+  rclcpp::Time last_vel_cmd_time_{0, 0, RCL_ROS_TIME};
 
   // Publishers
   rclcpp::Publisher<std_msgs::msg::Int16>::SharedPtr pos_pub_;
@@ -50,9 +62,9 @@ private:
   rclcpp::Publisher<std_msgs::msg::UInt16MultiArray>::SharedPtr torque_pub_;
   rclcpp::Publisher<std_msgs::msg::UInt8>::SharedPtr calib_pub_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr joint_pub_;
-
+  
   // Subscribers and services
-  rclcpp::Subscription<std_msgs::msg::Int16>::SharedPtr cmd_pos_sub_;
+  rclcpp::Subscription<std_msgs::msg::Int16MultiArray>::SharedPtr cmd_vel_dual_sub_;
   rclcpp::Subscription<std_msgs::msg::Int16MultiArray>::SharedPtr cmd_pos_dual_sub_;
   rclcpp::Subscription<std_msgs::msg::UInt16>::SharedPtr torque_limit_sub_;
   rclcpp::Subscription<std_msgs::msg::UInt16MultiArray>::SharedPtr torque_limit_dual_sub_;
