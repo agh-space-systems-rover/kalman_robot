@@ -94,9 +94,11 @@ public:
 		    std::make_shared<std_srvs::srv::Trigger::Request>()
 		);
 
+		#ifndef ROS_HUMBLE
 		switch_input_ = this->create_client<moveit_msgs::srv::ServoCommandType>(
 		    "/servo_node/switch_command_type"
 		);
+		#endif
 	}
 
 	~MasterToServo() override {}
