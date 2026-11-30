@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <cmath>
 
 namespace kalman_arm::gripper {
 
@@ -9,10 +10,10 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
 : Node("gripper_node"), can_(std::move(can_iface)) {
   can_iface_name_         = declare_parameter<std::string>("can_interface", "can0");
   joint_name_             = declare_parameter<std::string>("joint_name", "arm_joint_jaw");
-  upper_limits_.min       = static_cast<int16_t>(declare_parameter<int>("upper_min_deg", 900));
-  upper_limits_.max       = static_cast<int16_t>(declare_parameter<int>("upper_max_deg", 1800));
-  lower_limits_.min       = static_cast<int16_t>(declare_parameter<int>("lower_min_deg", 900));
-  lower_limits_.max       = static_cast<int16_t>(declare_parameter<int>("lower_max_deg", 1800));
+  limits_.upper.min       = static_cast<int16_t>(declare_parameter<int>("upper_min_deg", 900));
+  limits_.upper.max       = static_cast<int16_t>(declare_parameter<int>("upper_max_deg", 1800));
+  limits_.lower.min       = static_cast<int16_t>(declare_parameter<int>("lower_min_deg", 900));
+  limits_.lower.max       = static_cast<int16_t>(declare_parameter<int>("lower_max_deg", 1800));
   urdf_limits_.min        = declare_parameter<double>("min_urdf_rad", -0.10);
   urdf_limits_.max        = declare_parameter<double>("max_urdf_rad", 1.57);
   block_cmd_during_calib_ = declare_parameter<bool>("block_cmd_during_calib", true);
@@ -25,21 +26,6 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
   calib_pub_    = create_publisher<std_msgs::msg::UInt8>("/gripper/calibration_status", 10);
   joint_pub_    = create_publisher<sensor_msgs::msg::JointState>("/joint_states", 10);
 
-  // Shared command (in degrees) -> 0xE1
-  cmd_pos_sub_ = create_subscription<std_msgs::msg::Int16>(
-    "/gripper/command_position", 10,
-    [this](const std_msgs::msg::Int16::SharedPtr msg) {
-      if (block_cmd_during_calib_ &&
-          calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) {
-        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
-                             "Ignoring 0xE1: gripper calibration in progress");
-        return;
-      }
-
-      can_->send(GripperCanProtocol::encodeSetPosition(
-        upper_limits_.clamp(msg->data), lower_limits_.clamp(msg->data)));
-    });
-
   // Per-servo command [upper_deg, lower_deg] -> 0xE1
   cmd_pos_dual_sub_ = create_subscription<std_msgs::msg::Int16MultiArray>(
     "/gripper/command_position_dual", 10,
@@ -50,10 +36,41 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
       }
       if (block_cmd_during_calib_ &&
           calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+                             "Ignoring 0xE1: gripper calibration in progress");
         return;
       }
-      can_->send(GripperCanProtocol::encodeSetPosition(
-        upper_limits_.clamp(msg->data[0]), lower_limits_.clamp(msg->data[1])));
+      
+      Dual<int16_t> cmd{};
+      {
+        std::lock_guard<std::mutex> lock(limits_mutex_);
+        cmd.upper = limits_.upper.clamp(msg->data[0]);
+        cmd.lower = limits_.lower.clamp(msg->data[1]);
+      }
+      {
+        std::lock_guard<std::mutex> lock(vel_mutex_);
+        vel_01deg_s_        = {0, 0};
+        target_01deg_       = {static_cast<double>(cmd.upper), static_cast<double>(cmd.lower)};
+        target_initialized_ = true;
+      }
+
+      can_->send(GripperCanProtocol::encodeSetPosition(cmd.upper, cmd.lower));
+    });
+
+    
+  // Per-servo velocity [upper_deg_s, lower_deg_s] -> integrated to 0xE1 @ 10 Hz
+  last_vel_cmd_time_ = now();
+  cmd_vel_dual_sub_ = create_subscription<std_msgs::msg::Int16MultiArray>(
+    "/gripper/command_velocity_dual", 10,
+    [this](const std_msgs::msg::Int16MultiArray::SharedPtr msg) {
+      if (msg->data.size() != 2) {
+        RCLCPP_WARN(get_logger(), "command_velocity_dual requires 2 values [upper_deg_s, lower_deg_s]");
+        return;
+      }
+      std::lock_guard<std::mutex> lock(vel_mutex_);
+      vel_01deg_s_.upper = msg->data[0];
+      vel_01deg_s_.lower = msg->data[1];
+      last_vel_cmd_time_ = now();
     });
 
   // Shared torque limit (0..1000) -> 0xE7
@@ -112,10 +129,53 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
   }
 
   can_->startReceive([this](const can::CanFrame& frame) { onCanFrame(frame); });
+  
+  constexpr double dt = 0.1;  // 10 Hz (100 ms)
+  vel_timer_ = create_wall_timer(std::chrono::milliseconds(100), [this, dt]() {
+    if (block_cmd_during_calib_ &&
+        calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) {
+      return;
+    }
+
+    Dual<Limits<int16_t>> lim{};
+    {
+      std::lock_guard<std::mutex> lock(limits_mutex_);
+      lim = limits_;
+    }
+
+    Dual<int16_t> cmd{};
+    {
+      std::lock_guard<std::mutex> lock(vel_mutex_);
+
+      if ((now() - last_vel_cmd_time_).seconds() > 0.3) {
+        vel_01deg_s_ = {0, 0};
+      }
+
+      if ((vel_01deg_s_.upper == 0 && vel_01deg_s_.lower == 0) || !target_initialized_) {
+        return;
+      }
+
+      target_01deg_.upper += static_cast<double>(vel_01deg_s_.upper) * dt;
+      target_01deg_.lower += static_cast<double>(vel_01deg_s_.lower) * dt;
+
+      cmd.upper = lim.upper.clamp(static_cast<int16_t>(std::lround(target_01deg_.upper)));
+      cmd.lower = lim.lower.clamp(static_cast<int16_t>(std::lround(target_01deg_.lower)));
+
+      target_01deg_.upper = static_cast<double>(cmd.upper);
+      target_01deg_.lower = static_cast<double>(cmd.lower);
+    }
+    can_->send(GripperCanProtocol::encodeSetPosition(cmd.upper, cmd.lower));
+  });
   RCLCPP_INFO(get_logger(), "GripperNode started on %s", can_iface_name_.c_str());
 }
 
 GripperNode::~GripperNode() {
+  if (vel_timer_) {
+    vel_timer_->cancel();
+  }
+  if (init_mode_timer_) {
+    init_mode_timer_->cancel();
+  }
   if (can_) {
     can_->stopReceive();
     can_->close();
@@ -123,26 +183,31 @@ GripperNode::~GripperNode() {
 }
 
 double GripperNode::degToUrdfRad(int16_t upper_deg, int16_t lower_deg) const {
-  int16_t u_min, u_max, l_min, l_max;
+  Dual<Limits<int16_t>> lim{};
   {
     std::lock_guard<std::mutex> lock(limits_mutex_);
-    u_min = upper_limits_.min;
-    u_max = upper_limits_.max;
-    l_min = lower_limits_.min;
-    l_max = lower_limits_.max;
+    lim = limits_;
   }
   double avg_deg = 0.5 * (static_cast<double>(upper_deg) + static_cast<double>(lower_deg));
-  double min_deg = 0.5 * (static_cast<double>(u_min) + static_cast<double>(l_min));
-  double max_deg = 0.5 * (static_cast<double>(u_max) + static_cast<double>(l_max));
+  double min_deg = 0.5 * (static_cast<double>(lim.upper.min) + static_cast<double>(lim.lower.min));
+  double max_deg = 0.5 * (static_cast<double>(lim.upper.max) + static_cast<double>(lim.lower.max));
 
   double clamped = std::clamp(avg_deg, min_deg, max_deg);
   double span    = std::max(1.0, max_deg - min_deg);
   double ratio   = (clamped - min_deg) / span;
   return urdf_limits_.min + ratio * (urdf_limits_.max - urdf_limits_.min);
 }
-
 void GripperNode::onCanFrame(const can::CanFrame& frame) {
   if (auto pos = GripperCanProtocol::decodePosition(frame)) {
+    {
+      std::lock_guard<std::mutex> lock(vel_mutex_);
+      if (!target_initialized_ || (vel_01deg_s_.upper == 0 && vel_01deg_s_.lower == 0)) {
+        target_01deg_.upper = static_cast<double>(pos->upper);
+        target_01deg_.lower = static_cast<double>(pos->lower);
+        target_initialized_ = true;
+      }
+    }
+
     int16_t avg = static_cast<int16_t>((static_cast<int32_t>(pos->upper) + pos->lower) / 2);
 
     std_msgs::msg::Int16 pos_msg;
@@ -183,13 +248,13 @@ void GripperNode::onCanFrame(const can::CanFrame& frame) {
         report->upper_max_deg > report->upper_min_deg &&
         report->lower_max_deg > report->lower_min_deg) {
       std::lock_guard<std::mutex> lock(limits_mutex_);
-      upper_limits_.min = report->upper_min_deg;
-      upper_limits_.max = report->upper_max_deg;
-      lower_limits_.min = report->lower_min_deg;
-      lower_limits_.max = report->lower_max_deg;
+      limits_.upper.min = report->upper_min_deg;
+      limits_.upper.max = report->upper_max_deg;
+      limits_.lower.min = report->lower_min_deg;
+      limits_.lower.max = report->lower_max_deg;
       RCLCPP_INFO(get_logger(),
                   "Calibration OK. New limits: upper=[%d, %d] deg, lower=[%d, %d] deg",
-                  upper_limits_.min, upper_limits_.max, lower_limits_.min, lower_limits_.max);
+                  limits_.upper.min, limits_.upper.max, limits_.lower.min, limits_.lower.max);
     }
 
     std_msgs::msg::UInt8 st_msg;
