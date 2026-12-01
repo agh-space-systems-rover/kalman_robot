@@ -1,7 +1,8 @@
 gripper_node:
   ros__parameters:
     can_interface: "can0"
-    joint_name: "arm_joint_jaw"
+    upper_joint_name: "gripper_right_joint"
+    lower_joint_name: "gripper_left_joint"
     upper_min_deg: 700
     upper_max_deg: 1800
     lower_min_deg: 700

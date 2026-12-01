@@ -9,7 +9,8 @@ namespace kalman_arm::gripper {
 GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
 : Node("gripper_node"), can_(std::move(can_iface)) {
   can_iface_name_         = declare_parameter<std::string>("can_interface", "can0");
-  joint_name_             = declare_parameter<std::string>("joint_name", "arm_joint_jaw");
+  upper_joint_name_       = declare_parameter<std::string>("upper_joint_name", "gripper_right_joint");
+  lower_joint_name_       = declare_parameter<std::string>("lower_joint_name", "gripper_left_joint");
   limits_.upper.min       = static_cast<int16_t>(declare_parameter<int>("upper_min_deg", 900));
   limits_.upper.max       = static_cast<int16_t>(declare_parameter<int>("upper_max_deg", 1800));
   limits_.lower.min       = static_cast<int16_t>(declare_parameter<int>("lower_min_deg", 900));
@@ -131,7 +132,7 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
   can_->startReceive([this](const can::CanFrame& frame) { onCanFrame(frame); });
   
   constexpr double dt = 0.1;  // 10 Hz (100 ms)
-  vel_timer_ = create_wall_timer(std::chrono::milliseconds(100), [this, dt]() {
+  vel_timer_ = create_wall_timer(std::chrono::milliseconds(100), [this]() {
     if (block_cmd_during_calib_ &&
         calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) {
       return;
@@ -182,19 +183,10 @@ GripperNode::~GripperNode() {
   }
 }
 
-double GripperNode::degToUrdfRad(int16_t upper_deg, int16_t lower_deg) const {
-  Dual<Limits<int16_t>> lim{};
-  {
-    std::lock_guard<std::mutex> lock(limits_mutex_);
-    lim = limits_;
-  }
-  double avg_deg = 0.5 * (static_cast<double>(upper_deg) + static_cast<double>(lower_deg));
-  double min_deg = 0.5 * (static_cast<double>(lim.upper.min) + static_cast<double>(lim.lower.min));
-  double max_deg = 0.5 * (static_cast<double>(lim.upper.max) + static_cast<double>(lim.lower.max));
-
-  double clamped = std::clamp(avg_deg, min_deg, max_deg);
-  double span    = std::max(1.0, max_deg - min_deg);
-  double ratio   = (clamped - min_deg) / span;
+double GripperNode::degToUrdfRad(int16_t value_deg, const Limits<int16_t>& limits) const {
+  double clamped = std::clamp(static_cast<double>(value_deg), static_cast<double>(limits.min), static_cast<double>(limits.max));
+  double span    = std::max(1.0, static_cast<double>(limits.max - limits.min));
+  double ratio   = (clamped - static_cast<double>(limits.min)) / span;
   return urdf_limits_.min + ratio * (urdf_limits_.max - urdf_limits_.min);
 }
 void GripperNode::onCanFrame(const can::CanFrame& frame) {
@@ -218,10 +210,19 @@ void GripperNode::onCanFrame(const can::CanFrame& frame) {
     dual_msg.data = {pos->upper, pos->lower};
     pos_dual_pub_->publish(dual_msg);
 
+    Dual<Limits<int16_t>> lim{};
+    {
+      std::lock_guard<std::mutex> lock(limits_mutex_);
+      lim = limits_;
+    }
+
     sensor_msgs::msg::JointState js;
     js.header.stamp = now();
-    js.name         = {joint_name_};
-    js.position     = {degToUrdfRad(pos->upper, pos->lower)};
+    js.name         = {upper_joint_name_, lower_joint_name_};
+    js.position     = {
+      degToUrdfRad(pos->upper, lim.upper),
+      degToUrdfRad(pos->lower, lim.lower)
+    };
     joint_pub_->publish(js);
     return;
   }
