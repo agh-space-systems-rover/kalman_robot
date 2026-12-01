@@ -7,7 +7,7 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
-    pkg_share = get_package_share_directory('kalman_arm_controller2')
+    pkg_share = get_package_share_directory('kalman_arm_hardware')
     config_file = os.path.join(pkg_share, 'config', 'gripper.yaml')
 
     can_iface_arg = DeclareLaunchArgument(
@@ -17,7 +17,7 @@ def generate_launch_description():
     )
 
     gripper_node = Node(
-        package='kalman_arm_controller2',
+        package='kalman_arm_hardware',
         executable='gripper_node',
         name='gripper_node',
         output='screen',
