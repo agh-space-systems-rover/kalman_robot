@@ -34,11 +34,12 @@ private:
   };
 
   void onCanFrame(const can::CanFrame& frame);
-  double degToUrdfRad(int16_t upper_deg, int16_t lower_deg) const;
+  double degToUrdfRad(int16_t value_deg, const Limits<int16_t>& limits) const;
 
   std::unique_ptr<can::ICanInterface> can_;
   std::string can_iface_name_;
-  std::string joint_name_;
+  std::string upper_joint_name_;
+  std::string lower_joint_name_;
 
   mutable std::mutex limits_mutex_;
   Dual<Limits<int16_t>> limits_{{900, 1800}, {900, 1800}};
