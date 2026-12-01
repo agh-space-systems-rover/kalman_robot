@@ -12,6 +12,7 @@ import {
     getNamesAndValues,
     lastJointState,
     ArmPose,
+    getConditionNumber,
     CUSTOM_POSES_KEY,
     WARN_THRESHOLD,
     ERROR_THRESHOLD
@@ -44,12 +45,14 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
         window.addEventListener('servo-rotational-scale', rerender);
         window.addEventListener('arm-axis-lock-update', rerender);
         window.addEventListener('arm-joint-lock-update', rerender);
+        window.addEventListener('condition-number', rerender);
         return () => {
         window.removeEventListener('joint-state', rerender);
         window.removeEventListener('servo-linear-scale', rerender);
         window.removeEventListener('servo-rotational-scale', rerender);
         window.removeEventListener('arm-axis-lock-update', rerender);
         window.removeEventListener('arm-joint-lock-update', rerender);
+        window.removeEventListener('condition-number', rerender);
         };
     }, [rerender]);
 
@@ -184,6 +187,7 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
             <div className={styles['joint-column']}>{jointValues}</div>
             <div className={`${styles['joint-column']} ${styles['align-right']}`}>{jointRangeRight}</div>
         </div>
+        <h3 className={styles['scales-header']}>Condition Number: {getConditionNumber()?.toFixed(3) ?? 'N/A'}</h3>
 
         <h3 className={styles['scales-header']}>Scales</h3>
         <div className={styles['scales']}>
