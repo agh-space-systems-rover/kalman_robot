@@ -21,6 +21,9 @@ def generate_launch_description():
         executable='gripper_node',
         name='gripper_node',
         output='screen',
+        remappings=[
+            ('/joint_states', '/gripper/joint_states'),
+        ],
         parameters=[
             config_file,
             {'can_interface': LaunchConfiguration('can_interface')}
