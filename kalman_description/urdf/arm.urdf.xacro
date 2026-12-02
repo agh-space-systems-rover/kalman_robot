@@ -33,7 +33,7 @@
             <child link="skirt_module" />
             <origin xyz="0.35 -0.333 0.15"/>
         </joint>
-`
+
         <joint name="arm_joint" type="fixed">
             <parent link="${base_link}" />
             <child link="arm_link" />
