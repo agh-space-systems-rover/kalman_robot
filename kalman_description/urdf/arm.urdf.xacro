@@ -136,15 +136,6 @@
             <limit effort="1000.0" lower="-3.40" upper="3.40" velocity="0.5" />
         </joint>
 
-        <link name="arm_link_jaw">
-            <visual>
-                <geometry>
-                    <mesh filename="package://kalman_description/stl/arm7_jaw.stl" />
-                </geometry>
-                <material name="arm_mat" />
-            </visual>
-        </link>
-
         <link name="arm_link_end" />
         <joint name="arm_joint_end" type="fixed">
             <parent link="arm_link_6" />
