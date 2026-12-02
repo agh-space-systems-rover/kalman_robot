@@ -90,7 +90,7 @@ private:
 
 			if (is_kdl_ready_) {
 				std_msgs::msg::Float32 cond_msg;
-				cond_msg.data = get_condition_number(joint_msg);
+				cond_msg.data = 1.0 / get_condition_number(joint_msg);
 				condition_number_pub_->publish(cond_msg);
 			}
 		}

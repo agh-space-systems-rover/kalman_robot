@@ -445,6 +445,18 @@ input[type='range']::-moz-range-track {
   cursor: default;
 }
 
+.condition-number-regular {
+  color: var(--green-foreground);
+}
+
+.condition-number-warning {
+  color: var(--yellow-foreground);
+}
+
+.condition-number-danger {
+  color: var(--red-foreground);
+}
+
 @keyframes blink-animation {
   0% {
     opacity: 1;
