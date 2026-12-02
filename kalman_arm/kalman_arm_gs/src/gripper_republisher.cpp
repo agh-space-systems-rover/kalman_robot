@@ -4,7 +4,7 @@
 #include "kalman_interfaces/msg/master_message.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joy.hpp"
-#include "std_msgs/msg/int8.hpp"
+#include "std_msgs/msg/int16_multi_array.hpp"
 #include <chrono>
 #include <cstdint>
 
@@ -14,14 +14,14 @@ public:
 		this->declare_parameter<double>("rate", 10.0);
 		this->get_parameter("rate", rate_);
 
-		this->declare_parameter<double>("gripper_scale", 10.0);
+		this->declare_parameter<double>("gripper_scale", 200.0);
 		this->get_parameter("gripper_scale", gripper_scale_);
 
 		fk_last_time_       = rclcpp::Clock().now();
 		spacenav_last_time_ = rclcpp::Clock().now();
 
-		gripper_pub_ = this->create_publisher<std_msgs::msg::Int8>(
-		    "/gripper/command_incremental", 10
+		gripper_pub_ = this->create_publisher<std_msgs::msg::Int16MultiArray>(
+		    "/gripper/command_velocity_dual", 10
 		);
 
 		fk_sub_ =
@@ -90,9 +90,10 @@ private:
 	}
 
 	void send_gripper_msg(const int8_t increment) {
-		auto msg = std_msgs::msg::Int8();
-		msg.data = increment * gripper_scale_;
+		const int16_t velocity = static_cast<int16_t>(increment * gripper_scale_);
 
+		auto msg = std_msgs::msg::Int16MultiArray();
+		msg.data = {velocity, velocity};
 		gripper_pub_->publish(msg);
 	}
 
@@ -118,7 +119,8 @@ private:
 	rclcpp::Subscription<kalman_interfaces::msg::ArmFkCommand>::SharedPtr
 	                                                       fk_sub_;
 	rclcpp::Subscription<sensor_msgs::msg::Joy>::SharedPtr spacenav_sub_;
-	rclcpp::Publisher<std_msgs::msg::Int8>::SharedPtr      gripper_pub_;
+	rclcpp::Publisher<std_msgs::msg::Int16MultiArray>::SharedPtr
+	    gripper_pub_;
 };
 
 int main(int argc, char *argv[]) {
