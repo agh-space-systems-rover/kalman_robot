@@ -125,7 +125,7 @@ class PoseRequestSender(Node):
                     target_value = current_val
                 case "fixed":
                     target_value = rule.get("value", 0.0)
-                case "reversed":
+                case "reverse":
                     target_value = -current_val
                 case "offset":
                     target_value = current_val + rule.get("offset", 0.0)
