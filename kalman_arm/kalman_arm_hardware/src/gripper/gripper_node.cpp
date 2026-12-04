@@ -174,9 +174,6 @@ GripperNode::~GripperNode() {
   if (vel_timer_) {
     vel_timer_->cancel();
   }
-  if (init_mode_timer_) {
-    init_mode_timer_->cancel();
-  }
   if (can_) {
     can_->stopReceive();
     can_->close();
