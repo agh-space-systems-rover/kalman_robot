@@ -116,6 +116,12 @@ station:
       int_range:
         min: -512
         max: 511
+    - name: gripper/torque_limit
+      type: std_msgs/msg/UInt16
+      max_rate: 2
+      int_range:
+        min: 1
+        max: 1000
     - name: joy_compressed
       type: kalman_interfaces/msg/ArmCompressed
       max_rate: 10

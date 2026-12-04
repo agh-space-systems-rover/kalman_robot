@@ -6,6 +6,7 @@ import { Service, Topic } from 'roslib';
 
 let setLinearScale: Topic<unknown> | null = null;
 let setRotationalScale: Topic<unknown> | null = null;
+let setGripperTorqueLimit: Topic<unknown> | null = null;
 
 let abortPoseTopic: Topic<unknown> | null = null;
 let executePoseTopic: Topic<unknown> | null = null;
@@ -22,6 +23,7 @@ let armAxesLocksTopic: Topic<ArmAxesLocks> | null = null;
 
 let lastServoLinearScale: number | null = 0.5;
 let lastServoRotationalScale: number | null = 0.5;
+let lastGripperTorqueLimit: number | null = 1000;
 let lastStatusPose: string = 'UNKNOWN';
 let lastStatusTrajectory: string = 'UNKNOWN';
 
@@ -165,6 +167,12 @@ window.addEventListener('ros-connect', () => {
     messageType: 'std_msgs/Float64'
   });
 
+  setGripperTorqueLimit = new Topic({
+    ros: ros,
+    name: '/gripper/torque_limit',
+    messageType: 'std_msgs/UInt16'
+  });
+
   abortPoseTopic = new Topic({
     ros: ros,
     name: '/pose_request/abort',
@@ -237,6 +245,12 @@ window.addEventListener('ros-connect', () => {
     window.dispatchEvent(new CustomEvent('servo-rotational-scale'));
   });
 
+  setGripperTorqueLimit.subscribe((message) => {
+    const msg = message as {data: number};
+    lastGripperTorqueLimit = msg.data;
+    window.dispatchEvent(new CustomEvent('gripper-torque-limit'));
+  });
+
   statusPoseTopic.subscribe((message) => {
     const msg = message as { status: number };
     lastStatusPose = ARM_STATUSES[msg.status];
@@ -251,6 +265,7 @@ window.addEventListener('ros-connect', () => {
 
   setLinearScaleTo(lastServoLinearScale ?? 0);
   setRotationalScaleTo(lastServoRotationalScale ?? 0);
+  setGripperTorqueLimitTo(lastGripperTorqueLimit ?? 1000);
   armAxesLocksTopic?.publish(armAxesLocks);
 });
 
@@ -265,6 +280,14 @@ function setRotationalScaleTo(value: number) {
   if (setRotationalScale) {
     setRotationalScale.publish({ data: value });
     lastServoRotationalScale = value;
+  }
+}
+
+function setGripperTorqueLimitTo(value: number) {
+  if (setGripperTorqueLimit) {
+    const clampedValue = Math.max(1, Math.min(1000, Math.round(value)));
+    setGripperTorqueLimit.publish({ data: clampedValue });
+    lastGripperTorqueLimit = clampedValue;
   }
 }
 
@@ -398,8 +421,10 @@ window.addEventListener('keyup', (event) => {
 export {
   setLinearScaleTo,
   setRotationalScaleTo,
+  setGripperTorqueLimitTo,
   lastServoLinearScale,
   lastServoRotationalScale,
+  lastGripperTorqueLimit,
   abortPose,
   sendPoseRequest,
   sendPoseSpecialRequest,
