@@ -3,8 +3,10 @@ import styles from '../arm.module.css';
 import {
     setLinearScaleTo,
     setRotationalScaleTo,
+    setGripperTorqueLimitTo,
     lastServoLinearScale,
     lastServoRotationalScale,
+    lastGripperTorqueLimit,
     toggleArmAxisLock,
     armAxesLocks,
     jointLimitsRad,
@@ -31,23 +33,27 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
     const [, setRerenderCount] = useState(0);
     const [linearScale, setLinearScale] = useState<number | null>(lastServoLinearScale);
     const [rotationalScale, setRotationalScale] = useState<number | null>(lastServoRotationalScale);
+    const [gripperTorqueLimit, setGripperTorqueLimit] = useState<number | null>(lastGripperTorqueLimit);
 
     const rerender = useCallback(() => {
         setRerenderCount((count) => count + 1);
         setLinearScale(lastServoLinearScale);
         setRotationalScale(lastServoRotationalScale);
+        setGripperTorqueLimit(lastGripperTorqueLimit);
     }, []);
 
     useEffect(() => {
         window.addEventListener('joint-state', rerender);
         window.addEventListener('servo-linear-scale', rerender);
         window.addEventListener('servo-rotational-scale', rerender);
+        window.addEventListener('gripper-torque-limit', rerender);
         window.addEventListener('arm-axis-lock-update', rerender);
         window.addEventListener('arm-joint-lock-update', rerender);
         return () => {
         window.removeEventListener('joint-state', rerender);
         window.removeEventListener('servo-linear-scale', rerender);
         window.removeEventListener('servo-rotational-scale', rerender);
+        window.removeEventListener('gripper-torque-limit', rerender);
         window.removeEventListener('arm-axis-lock-update', rerender);
         window.removeEventListener('arm-joint-lock-update', rerender);
         };
@@ -66,6 +72,14 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
         if (!isNaN(value) && value >= 0 && value <= 1) {
         setRotationalScale(value);
         setRotationalScaleTo(value);
+        }
+    };
+
+    const handleGripperTorqueLimitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = parseInt(e.target.value, 10);
+        if (!isNaN(value) && value >= 1 && value <= 1000) {
+        setGripperTorqueLimit(value);
+        setGripperTorqueLimitTo(value);
         }
     };
 
@@ -190,6 +204,7 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
             <div className={`${styles['scale-column']} ${styles['align-left']}`}>
             <div className={styles['scale-name']}>Linear scale:</div>
             <div className={styles['scale-name']}>Rotational scale:</div>
+            <div className={styles['scale-name']}>Gripper max torque:</div>
             </div>
             <div className={styles['scale-column']}>
             <div className={styles['scale-value-holder']} key={lastServoLinearScale}>
@@ -214,6 +229,18 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
                 onChange={handleRotationalScaleChange}
                 />
                 <div className={`${styles['scale-value']} ${styles['blink']}`}>{rotationalScale?.toFixed(2)}</div>
+            </div>
+
+            <div className={styles['scale-value-holder']} key={(lastGripperTorqueLimit ?? 0) + 20}>
+                <input
+                type="range"
+                min="1"
+                max="1000"
+                step="1"
+                value={gripperTorqueLimit ?? 1000}
+                onChange={handleGripperTorqueLimitChange}
+                />
+                <div className={`${styles['scale-value']} ${styles['blink']}`}>{gripperTorqueLimit ?? 1000}</div>
             </div>
             </div>
         </div>
