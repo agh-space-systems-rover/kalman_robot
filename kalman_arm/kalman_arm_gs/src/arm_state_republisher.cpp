@@ -123,13 +123,11 @@ private:
 		if (!is_kdl_ready_) {
 			return 0.0f;
 		}
-		KDL::JntArray q(6);
 		for (size_t i = 0; i < 6; i++) {
-			q(i) = joint_state.position[i];
+			_q(i) = joint_state.position[i];
 		}
-		KDL::Jacobian kdl_jac(6);
-		jac_solver_->JntToJac(q, kdl_jac);
-		jacobian = kdl_jac.data;
+		jac_solver_->JntToJac(_q, _kdl_jac);
+		jacobian = _kdl_jac.data;
 
 		Eigen::JacobiSVD<Eigen::Matrix<double, 6, 6>> svd(jacobian);
 		const auto &singular_values = svd.singularValues();
@@ -171,6 +169,9 @@ private:
 	std::unique_ptr<KDL::ChainJntToJacSolver> jac_solver_;
 
 	bool is_kdl_ready_ = false;
+
+	KDL::JntArray _q       = KDL::JntArray(6);
+	KDL::Jacobian _kdl_jac = KDL::Jacobian(6);
 };
 
 int main(int argc, char *argv[]) {

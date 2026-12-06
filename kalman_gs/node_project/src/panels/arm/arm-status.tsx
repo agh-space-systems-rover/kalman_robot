@@ -169,19 +169,20 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
         });
     };
 
-    const SAFE_CONDITION_NUMBER_THRESHOLD = 0.0015;
-    const WARNING_CONDITION_NUMBER_TRESHOLD = 0.005;
+    const SAFE_CONDITION_NUMBER_THRESHOLD = 1 / 200;
+    const WARNING_CONDITION_NUMBER_THRESHOLD = 1 / 700;
 
     const conditionNumberInverse: number | null = getConditionNumber();
 
     const getConditionNumberStyle = (value: number | null): string => {
+      if (value == null)
+        return '';
       if (value >= SAFE_CONDITION_NUMBER_THRESHOLD)
         return 'condition-number-regular';
-      if (value >= WARNING_CONDITION_NUMBER_TRESHOLD && value < SAFE_CONDITION_NUMBER_THRESHOLD)
+      if (value >= WARNING_CONDITION_NUMBER_THRESHOLD && value < SAFE_CONDITION_NUMBER_THRESHOLD)
         return 'condition-number-warning';
-      if (value < WARNING_CONDITION_NUMBER_TRESHOLD)
-        return 'condition-number-danger';
-      return '';
+
+      return 'condition-number-danger';
     };
 
     return (
@@ -202,10 +203,9 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
             <div className={styles['joint-column']}>{jointValues}</div>
             <div className={`${styles['joint-column']} ${styles['align-right']}`}>{jointRangeRight}</div>
         </div>
-        <h3 className={styles['scales-header']}>
-          Singularity:{' '}
-        <span className={styles[getConditionNumberStyle(conditionNumberInverse)]}>
-          {conditionNumberInverse?.toFixed(3) ?? 'N/A'}
+        <h3 className={styles['scales-header']} style={{display: 'block', textAlign: 'center'}}>
+          Singularity: <span className={styles[getConditionNumberStyle(conditionNumberInverse)]}>
+          {conditionNumberInverse?.toFixed(4) ?? 'N/A'}
         </span>
         </h3>
 
