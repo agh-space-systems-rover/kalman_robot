@@ -6,7 +6,7 @@ import { ArmFkCommand } from './ros-interfaces';
 import { Topic } from 'roslib';
 
 const RATE = 10.0;
-const GRIPPER_VEL_SCALE = 200; // 200 * 0.1 deg/s = 20.0 deg/s
+const GRIPPER_VEL_SCALE = 500; // 200 * 0.1 deg/s = 20.0 deg/s
 
 enum AxisType {
   AXIS,
@@ -165,13 +165,13 @@ window.addEventListener('ros-connect', () => {
   const gripperVelDualTopic = new Topic({
     ros: ros,
     name: '/gripper/command_velocity_dual',
-    messageType: 'std_msgs/msg/Int16MultiArray'
+    messageType: 'std_msgs/Int16MultiArray'
   });
 
   const fastclickTopic = new Topic({
     ros: ros,
     name: '/fastclick',
-    messageType: 'std_msgs/msg/UInt8'
+    messageType: 'std_msgs/UInt8'
   });
 
   let wasGripperMoving = false;

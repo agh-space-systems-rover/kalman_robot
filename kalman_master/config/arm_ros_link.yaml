@@ -89,8 +89,10 @@ rover: # or 'station'
         min: 0
         max: 255
     - name: gripper/temperature
-      type: std_msgs/msg/UInt8
+      type: std_msgs/msg/UInt8MultiArray
       max_rate: 2
+      fields:
+        - path: data
       int_range:
         min: 0
         max: 255
@@ -99,12 +101,14 @@ rover: # or 'station'
       max_rate: 2
       fields:
         - path: data
-    - name: gripper/position
-      type: std_msgs/msg/UInt16
+    - name: gripper/position_dual
+      type: std_msgs/msg/Int16MultiArray
       max_rate: 2
+      fields:
+        - path: data
       int_range:
-        min: 0
-        max: 65535
+        min: -32768
+        max: 32767
 
 station:
   topics:
@@ -114,8 +118,8 @@ station:
       fields:
         - path: data
       int_range:
-        min: -512
-        max: 511
+        min: -32768
+        max: 32767
     - name: gripper/torque_limit
       type: std_msgs/msg/UInt16
       max_rate: 2

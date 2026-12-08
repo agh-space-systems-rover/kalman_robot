@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <stdexcept>
-#include <cmath>
 
 namespace kalman_arm::gripper {
 
@@ -20,14 +19,13 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
   block_cmd_during_calib_ = declare_parameter<bool>("block_cmd_during_calib", true);
 
   // Telemetry and RViz publishers
-  pos_pub_      = create_publisher<std_msgs::msg::Int16>("/gripper/position", 10);
   pos_dual_pub_ = create_publisher<std_msgs::msg::Int16MultiArray>("/gripper/position_dual", 10);
   temp_pub_     = create_publisher<std_msgs::msg::UInt8MultiArray>("/gripper/temperature", 10);
   torque_pub_   = create_publisher<std_msgs::msg::UInt16MultiArray>("/gripper/torque", 10);
   calib_pub_    = create_publisher<std_msgs::msg::UInt8>("/gripper/calibration_status", 10);
   joint_pub_    = create_publisher<sensor_msgs::msg::JointState>("/joint_states", 10);
 
-  // Per-servo command [upper_deg, lower_deg] -> 0xE1
+  // Per-servo position [upper_deg, lower_deg] in 0.1 deg -> 0xE2
   cmd_pos_dual_sub_ = create_subscription<std_msgs::msg::Int16MultiArray>(
     "/gripper/command_position_dual", 10,
     [this](const std_msgs::msg::Int16MultiArray::SharedPtr msg) {
@@ -38,40 +36,36 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
       if (block_cmd_during_calib_ &&
           calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) {
         RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
-                             "Ignoring 0xE1: gripper calibration in progress");
+                             "Ignoring 0xE2: gripper calibration in progress");
         return;
       }
-      
+
       Dual<int16_t> cmd{};
       {
         std::lock_guard<std::mutex> lock(limits_mutex_);
         cmd.upper = limits_.upper.clamp(msg->data[0]);
         cmd.lower = limits_.lower.clamp(msg->data[1]);
       }
-      {
-        std::lock_guard<std::mutex> lock(vel_mutex_);
-        vel_01deg_s_        = {0, 0};
-        target_01deg_       = {static_cast<double>(cmd.upper), static_cast<double>(cmd.lower)};
-        target_initialized_ = true;
-      }
-
       can_->send(GripperCanProtocol::encodeSetPosition(cmd.upper, cmd.lower));
     });
 
-    
-  // Per-servo velocity [upper_deg_s, lower_deg_s] -> integrated to 0xE1 @ 10 Hz
-  last_vel_cmd_time_ = now();
+  // Per-servo velocity [upper, lower] in 0.1 deg/s -> 0xE1
   cmd_vel_dual_sub_ = create_subscription<std_msgs::msg::Int16MultiArray>(
     "/gripper/command_velocity_dual", 10,
     [this](const std_msgs::msg::Int16MultiArray::SharedPtr msg) {
       if (msg->data.size() != 2) {
-        RCLCPP_WARN(get_logger(), "command_velocity_dual requires 2 values [upper_deg_s, lower_deg_s]");
+        RCLCPP_WARN(get_logger(), "command_velocity_dual requires 2 values [upper_0.1deg_s, lower_0.1deg_s]");
         return;
       }
-      std::lock_guard<std::mutex> lock(vel_mutex_);
-      vel_01deg_s_.upper = msg->data[0];
-      vel_01deg_s_.lower = msg->data[1];
-      last_vel_cmd_time_ = now();
+      if (block_cmd_during_calib_ &&
+          calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) {
+        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
+                             "Ignoring 0xE1: gripper calibration in progress");
+        return;
+      }
+
+      Dual<int16_t> cmd{msg->data[0], msg->data[1]};
+      can_->send(GripperCanProtocol::encodeSetVelocity(cmd.upper, cmd.lower));
     });
 
   // Shared torque limit (0..1000) -> 0xE7
@@ -108,13 +102,13 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
       res->message = res->success ? "Calibration command sent (0xEC)" : "CAN send failed";
     });
 
-  // Feetech servo soft reset -> 0xE2
+  // Feetech servo soft reset -> 0xEE
   soft_reset_srv_ = create_service<std_srvs::srv::Trigger>(
     "/gripper/soft_reset",
     [this](const std_srvs::srv::Trigger::Request::SharedPtr,
            std_srvs::srv::Trigger::Response::SharedPtr res) {
       res->success = can_->send(GripperCanProtocol::encodeSoftReset());
-      res->message = res->success ? "Soft reset command sent (0xE2)" : "CAN send failed";
+      res->message = res->success ? "Soft reset command sent (0xEE)" : "CAN send failed";
     });
 
   // Linux kernel filters: only gripper TX frames (including CAN FD 0xED)
@@ -130,50 +124,10 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
   }
 
   can_->startReceive([this](const can::CanFrame& frame) { onCanFrame(frame); });
-  
-  constexpr double dt = 0.1;  // 10 Hz (100 ms)
-  vel_timer_ = create_wall_timer(std::chrono::milliseconds(100), [this]() {
-    if (block_cmd_during_calib_ &&
-        calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) {
-      return;
-    }
-
-    Dual<Limits<int16_t>> lim{};
-    {
-      std::lock_guard<std::mutex> lock(limits_mutex_);
-      lim = limits_;
-    }
-
-    Dual<int16_t> cmd{};
-    {
-      std::lock_guard<std::mutex> lock(vel_mutex_);
-
-      if ((now() - last_vel_cmd_time_).seconds() > 0.3) {
-        vel_01deg_s_ = {0, 0};
-      }
-
-      if ((vel_01deg_s_.upper == 0 && vel_01deg_s_.lower == 0) || !target_initialized_) {
-        return;
-      }
-
-      target_01deg_.upper += static_cast<double>(vel_01deg_s_.upper) * dt;
-      target_01deg_.lower += static_cast<double>(vel_01deg_s_.lower) * dt;
-
-      cmd.upper = lim.upper.clamp(static_cast<int16_t>(std::lround(target_01deg_.upper)));
-      cmd.lower = lim.lower.clamp(static_cast<int16_t>(std::lround(target_01deg_.lower)));
-
-      target_01deg_.upper = static_cast<double>(cmd.upper);
-      target_01deg_.lower = static_cast<double>(cmd.lower);
-    }
-    can_->send(GripperCanProtocol::encodeSetPosition(cmd.upper, cmd.lower));
-  });
   RCLCPP_INFO(get_logger(), "GripperNode started on %s", can_iface_name_.c_str());
 }
 
 GripperNode::~GripperNode() {
-  if (vel_timer_) {
-    vel_timer_->cancel();
-  }
   if (can_) {
     can_->stopReceive();
     can_->close();
@@ -188,21 +142,6 @@ double GripperNode::degToUrdfRad(int16_t value_deg, const Limits<int16_t>& limit
 }
 void GripperNode::onCanFrame(const can::CanFrame& frame) {
   if (auto pos = GripperCanProtocol::decodePosition(frame)) {
-    {
-      std::lock_guard<std::mutex> lock(vel_mutex_);
-      if (!target_initialized_ || (vel_01deg_s_.upper == 0 && vel_01deg_s_.lower == 0)) {
-        target_01deg_.upper = static_cast<double>(pos->upper);
-        target_01deg_.lower = static_cast<double>(pos->lower);
-        target_initialized_ = true;
-      }
-    }
-
-    int16_t avg = static_cast<int16_t>((static_cast<int32_t>(pos->upper) + pos->lower) / 2);
-
-    std_msgs::msg::Int16 pos_msg;
-    pos_msg.data = avg;
-    pos_pub_->publish(pos_msg);
-
     std_msgs::msg::Int16MultiArray dual_msg;
     dual_msg.data = {pos->upper, pos->lower};
     pos_dual_pub_->publish(dual_msg);

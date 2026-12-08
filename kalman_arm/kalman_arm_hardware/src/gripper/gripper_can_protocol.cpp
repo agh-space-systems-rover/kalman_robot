@@ -25,12 +25,23 @@ inline int16_t readI16LE(const uint8_t* src) {
 
 }  // namespace
 
-can::CanFrame GripperCanProtocol::encodeSetPosition(int16_t upper_deg, int16_t lower_deg) {
+can::CanFrame GripperCanProtocol::encodeSetVelocity(int16_t upper_vel_01deg_s,
+                                                    int16_t lower_vel_01deg_s) {
+  can::CanFrame f{};
+  f.id  = ID_SET_VEL;
+  f.len = 4;
+  writeI16LE(&f.data[0], upper_vel_01deg_s);
+  writeI16LE(&f.data[2], lower_vel_01deg_s);
+  return f;
+}
+
+can::CanFrame GripperCanProtocol::encodeSetPosition(int16_t upper_pos_01deg,
+                                                    int16_t lower_pos_01deg) {
   can::CanFrame f{};
   f.id  = ID_SET_POS;
   f.len = 4;
-  writeI16LE(&f.data[0], upper_deg);
-  writeI16LE(&f.data[2], lower_deg);
+  writeI16LE(&f.data[0], upper_pos_01deg);
+  writeI16LE(&f.data[2], lower_pos_01deg);
   return f;
 }
 

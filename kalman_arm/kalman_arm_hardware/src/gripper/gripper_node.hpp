@@ -7,7 +7,6 @@
 
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
-#include "std_msgs/msg/int16.hpp"
 #include "std_msgs/msg/int16_multi_array.hpp"
 #include "std_msgs/msg/u_int16.hpp"
 #include "std_msgs/msg/u_int16_multi_array.hpp"
@@ -49,15 +48,7 @@ private:
 
   std::atomic<uint8_t> calib_status_{0};
 
-  rclcpp::TimerBase::SharedPtr vel_timer_;
-  std::mutex vel_mutex_;
-  Dual<double> target_01deg_{0.0, 0.0};
-  Dual<int16_t> vel_01deg_s_{0, 0};
-  bool target_initialized_{false};
-  rclcpp::Time last_vel_cmd_time_{0, 0, RCL_ROS_TIME};
-
   // Publishers
-  rclcpp::Publisher<std_msgs::msg::Int16>::SharedPtr pos_pub_;
   rclcpp::Publisher<std_msgs::msg::Int16MultiArray>::SharedPtr pos_dual_pub_;
   rclcpp::Publisher<std_msgs::msg::UInt8MultiArray>::SharedPtr temp_pub_;
   rclcpp::Publisher<std_msgs::msg::UInt16MultiArray>::SharedPtr torque_pub_;
