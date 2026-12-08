@@ -285,7 +285,7 @@ function setRotationalScaleTo(value: number) {
 
 function setGripperTorqueLimitTo(value: number) {
   if (setGripperTorqueLimit) {
-    const clampedValue = Math.max(1, Math.min(1000, Math.round(value)));
+    const clampedValue = Math.max(5, Math.min(1000, Math.round(value)));
     setGripperTorqueLimit.publish({ data: clampedValue });
     lastGripperTorqueLimit = clampedValue;
   }

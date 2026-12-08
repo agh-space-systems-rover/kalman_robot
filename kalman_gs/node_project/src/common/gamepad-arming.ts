@@ -5,8 +5,9 @@ import { ros } from './ros';
 import { ArmFkCommand } from './ros-interfaces';
 import { Topic } from 'roslib';
 
-const RATE = 10.0;
+const RATE = 20.0;
 const GRIPPER_VEL_SCALE = 500; // 200 * 0.1 deg/s = 20.0 deg/s
+const GRIPPER_STOP_REPEATS = 4;
 
 enum AxisType {
   AXIS,
@@ -175,6 +176,7 @@ window.addEventListener('ros-connect', () => {
   });
 
   let wasGripperMoving = false;
+  let pendingStopFrames = 0;
 
   setInterval(() => {
     const gripperGripperInput = translateGamepadToCommand(jointInputMapping.gripper);
@@ -194,9 +196,19 @@ window.addEventListener('ros-connect', () => {
     const [upperVel, lowerVel] = computeGripperDualVelocity(gripperGripperInput, l1Pressed, r1Pressed);
     const isGripperMoving = upperVel !== 0 || lowerVel !== 0;
 
-    if (isGripperMoving || wasGripperMoving) {
+    if (isGripperMoving) {
+      pendingStopFrames = 0;
       gripperVelDualTopic.publish({ data: [upperVel, lowerVel] });
+    } else {
+      if (wasGripperMoving) {
+        pendingStopFrames = GRIPPER_STOP_REPEATS;
+      }
+      if (pendingStopFrames > 0) {
+        gripperVelDualTopic.publish({ data: [0, 0] });
+        pendingStopFrames--;
+      }
     }
+
     wasGripperMoving = isGripperMoving;
 
     if (gripperGripperInput === 0) {

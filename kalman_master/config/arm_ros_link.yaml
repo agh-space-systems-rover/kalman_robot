@@ -114,7 +114,7 @@ station:
   topics:
     - name: gripper/command_velocity_dual
       type: std_msgs/msg/Int16MultiArray
-      max_rate: 10
+      max_rate: 20
       fields:
         - path: data
       int_range:
@@ -124,7 +124,7 @@ station:
       type: std_msgs/msg/UInt16
       max_rate: 2
       int_range:
-        min: 1
+        min: 5
         max: 1000
     - name: joy_compressed
       type: kalman_interfaces/msg/ArmCompressed

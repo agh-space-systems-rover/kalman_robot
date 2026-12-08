@@ -11,7 +11,7 @@
 class GripperRepublisher : public rclcpp::Node {
 public:
 	GripperRepublisher() : Node("gripper_republisher") {
-		this->declare_parameter<double>("rate", 10.0);
+		this->declare_parameter<double>("rate", 20.0);
 		this->get_parameter("rate", rate_);
 
 		this->declare_parameter<double>("gripper_scale", 200.0);
