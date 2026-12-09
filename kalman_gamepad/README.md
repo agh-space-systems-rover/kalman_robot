@@ -53,6 +53,14 @@ Joints locked on the station are not moved.
 - left stick press, left trigger, left shoulder - drill, open tubes, close tubes on site 1
 - right stick press, right trigger, right shoulder - drill, open tubes, close tubes on site 2
 
+## Code
+
+- [`gamepad.py`](./kalman_gamepad/gamepad.py) - reading `/dev/input/js*` and mapping it to the standard layout
+- [`node.py`](./kalman_gamepad/node.py) - detecting devices, switching modes and publishing the state for the station
+- [`modes/`](./kalman_gamepad/modes/) - one file per mode; Each mode subclasses `BaseMode` from [`modes/__init__.py`](./kalman_gamepad/modes/__init__.py), which averages the inputs of the gamepads in this mode and calls `update()` at the mode's rate.
+
+To add a mode, add its constant to `GamepadState.msg`, subclass `BaseMode` in a new file and append it to `MODES` in `node.py`.
+
 ## Interface
 
 - `/station/gamepads/state` (`kalman_interfaces/GamepadStates`, transient local) - connected devices and their modes; Published on every change and every second.
