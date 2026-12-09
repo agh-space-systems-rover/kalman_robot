@@ -117,7 +117,7 @@ export default function Drill() {
       setSecondsSinceTelemetry(0);
     };
 
-    // Also shows commands sent by kalman_gamepad.
+    // Also shows commands sent by kalman_input.
     const bCb = (msg: { data: number }) => {
       setBValue(msg.data);
       bInputRef.current?.setValue(msg.data);

@@ -38,7 +38,7 @@ def generate_launch_description():
                 "config": "arch2025",
             },
             "wheels": {},
-            # "gamepad": {},
+            # "input": {},
         },
         composition="start_container",
     )

@@ -1,7 +1,7 @@
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile
 
-from kalman_gamepad.gamepad import Gamepad
+from kalman_input.gamepad import Gamepad
 
 LATCHED = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
@@ -19,7 +19,7 @@ class BaseMode:
 
     def __init__(self, node: Node, pads: dict[str, Gamepad]):
         self.node = node
-        self.pads = pads  # Owned by the node, by device ID.
+        self.pads = pads  # Owned by the node, by gamepad ID.
         self.last_values: dict[str, float] = {}
         self.setup_ros()
         node.create_timer(1 / self.rate, self.update)
@@ -29,9 +29,6 @@ class BaseMode:
 
     def update(self):
         pass
-
-    def on_scan(self):
-        """Called every second, after the node scans the devices."""
 
     def is_active(self) -> bool:
         return any(pad.mode == self.mode for pad in self.pads.values())

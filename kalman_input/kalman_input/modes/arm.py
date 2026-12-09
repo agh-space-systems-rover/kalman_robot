@@ -1,6 +1,6 @@
 from std_msgs.msg import String, UInt8
 
-from kalman_gamepad.modes import LATCHED, BaseMode
+from kalman_input.modes import LATCHED, BaseMode
 from kalman_interfaces.msg import ArmFkCommand, GamepadState
 
 # Zero commands sent after the last gamepad leaves the arm mode.
@@ -19,20 +19,19 @@ class ArmMode(BaseMode):
         self.stop_ticks = 0
 
         self.fk_pub = self.node.create_publisher(
-            ArmFkCommand, "/station/arm/fk/command", 10
+            ArmFkCommand, "station/arm/fk/command", 10
         )
-        self.fastclick_pub = self.node.create_publisher(UInt8, "/fastclick", 10)
+        self.fastclick_pub = self.node.create_publisher(UInt8, "fastclick", 10)
         self.lock_focus_pub = self.node.create_publisher(
-            UInt8, "/station/arm/joint_lock_focus", LATCHED
+            UInt8, "station/arm/joint_lock_focus", LATCHED
         )
         self.sound_pub = self.node.create_publisher(
-            String, "/station/gamepads/sound", 10
+            String, "station/gamepads/sound", 10
         )
         self.node.create_subscription(
-            UInt8, "/station/arm/joint_locks", self.joint_locks_cb, LATCHED
+            UInt8, "station/arm/joint_locks", self.joint_locks_cb, LATCHED
         )
 
-    def on_scan(self):
         self.lock_focus_pub.publish(UInt8(data=self.lock_focus))
 
     def joint_locks_cb(self, msg: UInt8):

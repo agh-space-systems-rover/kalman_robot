@@ -2,7 +2,7 @@ import math
 
 from std_msgs.msg import String
 
-from kalman_gamepad.modes import BaseMode
+from kalman_input.modes import BaseMode
 from kalman_interfaces.msg import Drive, GamepadState
 
 SPEED_FACTOR_RATE_OF_CHANGE = 0.5
@@ -21,9 +21,9 @@ class WheelsMode(BaseMode):
         self.speed_factor = MIN_SPEED_FACTOR
         self.last_drive = (0.0, 0.0, 0.0, 0.0)
 
-        self.drive_pub = self.node.create_publisher(Drive, "/drive", 10)
+        self.drive_pub = self.node.create_publisher(Drive, "drive", 10)
         self.sound_pub = self.node.create_publisher(
-            String, "/station/gamepads/sound", 10
+            String, "station/gamepads/sound", 10
         )
 
     def update(self):

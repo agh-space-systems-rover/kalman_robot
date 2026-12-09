@@ -12,7 +12,7 @@ def generate_launch_description():
                 "configs": "rtabmap",
             },
             "gs": {},
-            "gamepad": {},
+            "input": {},
             "wheels": {},
             "description": {
                 "layout": "autonomy",

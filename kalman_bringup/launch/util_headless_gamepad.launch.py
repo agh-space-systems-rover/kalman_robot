@@ -10,6 +10,6 @@ def generate_launch_description():
                 "master": "pc",
             },
             "wheels": {},
-            "gamepad": {},
+            "input": {},
         }
     )

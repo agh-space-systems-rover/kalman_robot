@@ -4,16 +4,9 @@ import { ros } from './ros';
 import { GamepadState, GamepadStates, SetGamepadModeRequest, SetGamepadModeResponse } from './ros-interfaces';
 import { Service, Topic } from 'roslib';
 
-// Gamepads are read by kalman_gamepad, the station only displays them and changes their modes.
+// Gamepads are read by kalman_input, the station only displays them and changes their modes.
 
 // Same values as in kalman_interfaces/msg/GamepadState.msg.
-enum GamepadType {
-  Gamepad = 0,
-  Custom = 1,
-  SpaceMouse = 2,
-  Unsupported = 3
-}
-
 enum GamepadMode {
   None = 0,
   Wheels = 1,
@@ -21,7 +14,7 @@ enum GamepadMode {
   Drill = 3
 }
 
-// kalman_gamepad publishes the state every second.
+// kalman_input publishes the state every second.
 const STATE_TIMEOUT = 3000;
 
 const HORN_LEFT = new Audio('bike_horn.mp3');
@@ -33,7 +26,7 @@ let lastStateTime = 0;
 function updateGamepads(newGamepads: GamepadState[]) {
   for (const pad of gamepads) {
     if (pad.mode !== GamepadMode.None && !newGamepads.some(({ id }) => id === pad.id)) {
-      alertsRef.current?.pushAlert(`Lost connection with ${pad.name}.`);
+      alertsRef.current?.pushAlert(`Lost connection with gamepad ${pad.id}.`);
     }
   }
   gamepads = newGamepads;
@@ -93,4 +86,4 @@ function setGamepadMode(id: string, mode: GamepadMode) {
   );
 }
 
-export { gamepads, GamepadMode, GamepadType, setGamepadMode };
+export { gamepads, GamepadMode, setGamepadMode };

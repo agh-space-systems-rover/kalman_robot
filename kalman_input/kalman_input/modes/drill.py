@@ -2,7 +2,7 @@ import math
 
 from std_msgs.msg import Int8, UInt8
 
-from kalman_gamepad.modes import LATCHED, BaseMode
+from kalman_input.modes import LATCHED, BaseMode
 from kalman_interfaces.msg import GamepadState
 
 MAX_SPEED = 100
@@ -47,14 +47,10 @@ class DrillMode(BaseMode):
 
         # Latched, because rosbridge subscribes with transient local durability
         # after the station has published on these topics too.
-        self.bridge_b_pub = self.node.create_publisher(
-            Int8, "/science/drill/b", LATCHED
-        )
-        self.bridge_c_pub = self.node.create_publisher(
-            Int8, "/science/drill/c", LATCHED
-        )
+        self.bridge_b_pub = self.node.create_publisher(Int8, "science/drill/b", LATCHED)
+        self.bridge_c_pub = self.node.create_publisher(Int8, "science/drill/c", LATCHED)
         self.state_pub = self.node.create_publisher(
-            UInt8, "/science/drill/state", LATCHED
+            UInt8, "science/drill/state", LATCHED
         )
 
     def update(self):

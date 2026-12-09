@@ -218,8 +218,6 @@ export type Drive = {
 
 export type GamepadState = {
   id?: string;
-  name?: string;
-  type?: number;
   mode?: number;
 };
 export type GamepadStates = {

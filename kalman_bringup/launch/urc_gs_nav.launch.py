@@ -8,7 +8,7 @@ def generate_launch_description():
                 "master": "gs",
             },
             "gs": {},
-            "gamepad": {},
+            "input": {},
             "wheels": {},
         }
     )

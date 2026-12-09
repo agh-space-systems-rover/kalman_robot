@@ -9,8 +9,8 @@ Those are the data structures used by APIs in the software stack.
 - `Arm*`: TODO
 - [Drill](./msg/Drill.msg): state of the drilling module
 - [Drive](./msg/Drive.msg): teleop control input
-- [GamepadState](./msg/GamepadState.msg): input device seen by [kalman_gamepad](../kalman_gamepad) and its mode
-- [GamepadStates](./msg/GamepadStates.msg): all input devices seen by [kalman_gamepad](../kalman_gamepad)
+- [GamepadState](./msg/GamepadState.msg): gamepad read by [kalman_input](../kalman_input) and its mode
+- [GamepadStates](./msg/GamepadStates.msg): all gamepads read by [kalman_input](../kalman_input)
 - [MasterMessage](./msg/MasterMessage.msg): raw bytes sent to/from the [Master](../kalman_master)
 - [WheelState](./msg/WheelState.msg): state of a singular propulsion module (wheel speed + steering angle)
 - [WheelStates](./msg/WheelStates.msg): state of all 4 propulsion modules

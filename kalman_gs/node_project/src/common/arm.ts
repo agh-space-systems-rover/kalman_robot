@@ -115,7 +115,7 @@ export let armAxesLocks: ArmAxesLocks = {
   yaw: false
 };
 
-// Joints that kalman_gamepad does not move.
+// Joints that kalman_input does not move.
 export let armJointsLocks = {
   'joint_1': false,
   'joint_2': false,
@@ -125,7 +125,7 @@ export let armJointsLocks = {
   'joint_6': false
 };
 
-// Joint highlighted by kalman_gamepad.
+// Joint highlighted by kalman_input.
 export let currentAxisLockFocus = 1;
 
 const ARM_STATUSES: Record<number, string> = {

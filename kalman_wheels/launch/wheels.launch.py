@@ -56,7 +56,7 @@ def generate_launch_description():
                 "joy",
                 default_value="",
                 choices=["", "arduino"],
-                description="Joy device to use for headless driving. Choose 'arduino'. Empty disables headless teleop. Gamepads are handled by kalman_gamepad.",
+                description="Joy device to use for headless driving. Choose 'arduino'. Empty disables headless teleop. Gamepads are handled by kalman_input.",
             ),
             OpaqueFunction(function=launch_setup),
         ]

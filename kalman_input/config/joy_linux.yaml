@@ -1,0 +1,5 @@
+/**:
+  ros__parameters:
+    deadzone: 0.04
+    autorepeat_rate: 20.0 # Lets the gamepad node notice disconnections.
+    dev_ff: "" # Force feedback is not used.
