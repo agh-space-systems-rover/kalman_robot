@@ -1,0 +1,16 @@
+# Foxglove Bridge configuration for the Kalman rover.
+# Foxglove Studio connects to ws://<rover-ip>:8765
+foxglove_bridge:
+  ros__parameters:
+    port: 8765
+    address: 0.0.0.0               # listen on all interfaces (GS can reach it over WiFi)
+    send_buffer_limit: 100000000   # 100 MB — large enough for 4 point clouds + the costmap
+
+    # Empty list = bridge ALL topics/services/parameters.
+    # If you want to restrict (e.g. skip the 5.8 GHz video feeds), list explicit names here.
+    # Example:
+    # topics:
+    #   - /robot_description
+    #   - /tf
+    #   - /d455_*/point_cloud
+    #   - /global_costmap/costmap
