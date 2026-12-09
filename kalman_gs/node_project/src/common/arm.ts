@@ -1,6 +1,6 @@
-import { alertsRef, settingsRef } from '../common/refs';
-import { ros } from '../common/ros';
-import { ArmAxesLocks, SetFeedRequest, UInt8 } from '../common/ros-interfaces';
+import { alertsRef, settingsRef } from './refs';
+import { ros } from './ros';
+import { ArmAxesLocks, JointState, SetFeedRequest, UInt8 } from './ros-interfaces';
 import { getKeybind } from './keybinds';
 import { Service, Topic } from 'roslib';
 
@@ -9,6 +9,7 @@ let setRotationalScale: Topic<unknown> | null = null;
 
 let abortPoseTopic: Topic<unknown> | null = null;
 let executePoseTopic: Topic<unknown> | null = null;
+let executePoseSpecialTopic: Topic<unknown> | null = null;
 let keepAlivePoseTopic: Topic<unknown> | null = null;
 let statusPoseTopic: Topic<unknown> | null = null;
 
@@ -26,6 +27,84 @@ let lastStatusPose: string = 'UNKNOWN';
 let lastStatusTrajectory: string = 'UNKNOWN';
 
 let rotationalLock = false;
+
+export const WARN_THRESHOLD = (20 * Math.PI) / 180;
+export const ERROR_THRESHOLD = (5 * Math.PI) / 180;
+
+export const CUSTOM_POSES_KEY = 'custom_arm_poses';
+export const HIDDEN_POSES_KEY = 'hidden_arm_poses';
+export const KEEP_ALIVE_STATUSES = ['GOAL_ACCEPTED', 'GOAL_SENDING'];
+
+export interface ArmPose {
+  id: number;
+  name: string;
+  joints: number[];
+  isSpecial?: boolean;
+  isCustom?: boolean;
+}
+
+export const jointLimitsRad = [
+  { min: -6.2815926, max: 6.2815926 },
+  { min: -3.1415926, max: 3.1415926 },
+  { min: -2.88, max: 2.88 },
+  { min: -6.4, max: 6.4 },
+  { min: -1.75, max: 1.75 },
+  { min: -3.4032, max: 3.4032 }
+];
+export function rad2deg(rad: number): number {
+  return (rad * 180) / Math.PI;
+}
+
+export function isCloseEnough(
+  jointsA: number[],
+  jointsB: number[],
+  maxDistance: number,
+  checkedJoints: number[] = []
+): boolean {
+  if (jointsA.length !== jointsB.length) return false;
+  for (let i = 0; i < jointsA.length; i++) {
+    if (checkedJoints.includes(i + 1) && Math.abs(jointsA[i] - jointsB[i]) > maxDistance) {
+      return false;
+    }
+  }
+  return true;
+}
+export const ARM_JOINT_NAMES = [
+  'arm_joint_1',
+  'arm_joint_2',
+  'arm_joint_3',
+  'arm_joint_4',
+  'arm_joint_5',
+  'arm_joint_6'
+];
+
+export let lastJointState: JointState | null = null;
+export function getNamesAndValues() {
+  const names = lastJointState?.name ?? [];
+  const positions = lastJointState?.position ?? [];
+
+  return names
+    .map((name, i) => ({
+      name,
+      value: positions[i] ?? 0
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .slice(0, 6);
+}
+
+window.addEventListener('ros-connect', () => {
+  const jointTopic = new Topic({
+    ros: ros,
+    name: '/arm_controllers/joint_states',
+    messageType: 'sensor_msgs/JointState'
+  });
+
+  jointTopic.subscribe((message) => {
+    const msg = message as JointState;
+    lastJointState = msg;
+    window.dispatchEvent(new CustomEvent('joint-state'));
+  });
+});
 
 export let armAxesLocks: ArmAxesLocks = {
   x: false,
@@ -49,7 +128,7 @@ export let armJointsLocks = {
 // Joint highlighted by kalman_gamepad.
 export let currentAxisLockFocus = 1;
 
-const ARM_STATUSES = {
+const ARM_STATUSES: Record<number, string> = {
   0: 'SUCCESS',
   1: 'CANCELLING',
   2: 'CANCEL_SUCCESS',
@@ -89,6 +168,12 @@ window.addEventListener('ros-connect', () => {
   executePoseTopic = new Topic({
     ros: ros,
     name: '/pose_request/execute',
+    messageType: 'sensor_msgs/msg/JointState'
+  });
+
+  executePoseSpecialTopic = new Topic({
+    ros: ros,
+    name: '/pose_request/execute_special',
     messageType: 'kalman_interfaces/ArmPoseSelect'
   });
 
@@ -152,28 +237,32 @@ window.addEventListener('ros-connect', () => {
     window.dispatchEvent(new CustomEvent('arm-joint-lock-update'));
   });
 
-  setLinearScale.subscribe((msg: { data: number }) => {
+  setLinearScale.subscribe((message) => {
+    const msg = message as {data: number};
     lastServoLinearScale = msg.data;
     window.dispatchEvent(new CustomEvent('servo-linear-scale'));
   });
 
-  setRotationalScale.subscribe((msg: { data: number }) => {
+  setRotationalScale.subscribe((message) => {
+    const msg = message as {data: number};
     lastServoRotationalScale = msg.data;
     window.dispatchEvent(new CustomEvent('servo-rotational-scale'));
   });
 
-  statusPoseTopic.subscribe((msg: { status: number }) => {
+  statusPoseTopic.subscribe((message) => {
+    const msg = message as { status: number };
     lastStatusPose = ARM_STATUSES[msg.status];
     window.dispatchEvent(new CustomEvent('pose-status'));
   });
 
-  statusTrajectoryTopic.subscribe((msg: { status: number }) => {
+  statusTrajectoryTopic.subscribe((message) => {
+    const msg = message as { status: number };
     lastStatusTrajectory = ARM_STATUSES[msg.status];
     window.dispatchEvent(new CustomEvent('trajectory-status'));
   });
 
-  setLinearScaleTo(lastServoLinearScale);
-  setRotationalScaleTo(lastServoRotationalScale);
+  setLinearScaleTo(lastServoLinearScale ?? 0);
+  setRotationalScaleTo(lastServoRotationalScale ?? 0);
   armAxesLocksTopic?.publish(armAxesLocks);
   publishArmJointsLocks();
 });
@@ -198,9 +287,31 @@ function abortPose() {
   }
 }
 
-function sendPoseRequest(id: number) {
+function buildJointStateMsg(pose: ArmPose): JointState {
+  return {
+    header: { stamp: { sec: 0, nanosec: 0 }, frame_id: '' },
+    name: [],
+    position: pose.joints.slice(0, 6),
+    velocity: [],
+    effort: []
+  };
+}
+
+function sendPoseRequest(pose: ArmPose) {
+  if (pose.isSpecial) {
+    sendPoseSpecialRequest(pose.id);
+    return;
+  }
+
   if (executePoseTopic) {
-    executePoseTopic.publish({ pose_id: id });
+    const jointStateMsg = buildJointStateMsg(pose);
+    executePoseTopic.publish(jointStateMsg);
+  }
+}
+
+function sendPoseSpecialRequest(id: number) {
+  if (executePoseSpecialTopic) {
+    executePoseSpecialTopic.publish({ pose_id: id });
   }
 }
 
@@ -228,7 +339,7 @@ function keepAliveTrajectory() {
   }
 }
 
-export function toggleArmAxisLock(axis: string) {
+export function toggleArmAxisLock(axis: keyof ArmAxesLocks) {
   armAxesLocks[axis] = !armAxesLocks[axis];
   armAxesLocksTopic?.publish(armAxesLocks);
   window.dispatchEvent(new CustomEvent('arm-axis-lock-update'));
@@ -252,7 +363,7 @@ export function toggleArmJointLock(joint: string) {
 
 window.addEventListener('keydown', (event) => {
   // Check if any input box is focused.
-  if (document.activeElement.tagName === 'INPUT') {
+  if (document.activeElement?.tagName === 'INPUT') {
     return;
   }
   // Check if settings are open.
@@ -320,6 +431,7 @@ export {
   lastServoRotationalScale,
   abortPose,
   sendPoseRequest,
+  sendPoseSpecialRequest,
   keepAlivePose,
   lastStatusPose,
   abortTrajectory,
