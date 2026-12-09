@@ -29,8 +29,7 @@ interface ArmStatusProps {
 }
 
 export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
-    const [, setRerenderCount] = useState(0);
-    const [linearScale, setLinearScale] = useState<number | null>(lastServoLinearScale);
+    const [, setRerenderCount] = useState(0); const [linearScale, setLinearScale] = useState<number | null>(lastServoLinearScale);
     const [rotationalScale, setRotationalScale] = useState<number | null>(lastServoRotationalScale);
 
     const rerender = useCallback(() => {
@@ -170,7 +169,6 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
     };
 
     const SAFE_CONDITION_NUMBER_THRESHOLD = 1 / 200;
-    const WARNING_CONDITION_NUMBER_THRESHOLD = 1 / 700;
 
     const conditionNumberInverse: number | null = getConditionNumber();
 
@@ -179,9 +177,6 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
         return '';
       if (value >= SAFE_CONDITION_NUMBER_THRESHOLD)
         return 'condition-number-regular';
-      if (value >= WARNING_CONDITION_NUMBER_THRESHOLD && value < SAFE_CONDITION_NUMBER_THRESHOLD)
-        return 'condition-number-warning';
-
       return 'condition-number-danger';
     };
 

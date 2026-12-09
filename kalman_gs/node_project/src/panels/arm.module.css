@@ -449,10 +449,6 @@ input[type='range']::-moz-range-track {
   color: var(--green-foreground);
 }
 
-.condition-number-warning {
-  color: var(--yellow-foreground);
-}
-
 .condition-number-danger {
   color: var(--red-foreground);
 }
