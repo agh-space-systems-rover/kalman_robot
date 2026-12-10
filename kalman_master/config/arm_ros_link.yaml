@@ -105,16 +105,6 @@ rover: # or 'station'
       int_range:
         min: 0
         max: 65535
-    - name: /station/arm/condition_number
-      type: std_msgs/msg/Float32
-      fields:
-        - path: data
-      float_range:
-        min: 0
-        max: 1
-        bytes: 2
-        
-
 
 station:
   topics:
@@ -195,4 +185,3 @@ station:
       max_rate: 2
       fields:
         - path: data
-
