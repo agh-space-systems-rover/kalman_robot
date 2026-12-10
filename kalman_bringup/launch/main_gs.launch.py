@@ -14,10 +14,12 @@ def generate_launch_description():
                 "joy": "arduino",
             },
             "gs": {},
+            "input": {
+                "spacenav": "true",
+            },
             "rviz": {
                 "configs": "arm1 arm2 arm3",
             },
             "arm_gs": {},
-            "spacenav": {},
         }
     )

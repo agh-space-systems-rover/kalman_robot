@@ -15,9 +15,11 @@ import {
     getConditionNumber,
     CUSTOM_POSES_KEY,
     WARN_THRESHOLD,
-    ERROR_THRESHOLD
+    ERROR_THRESHOLD,
+    armJointsLocks,
+    currentAxisLockFocus,
+    toggleArmJointLock
 } from '../../common/arm';
-import { armJointsLocks, currentAxisLockFocus, toggleArmJointLock } from '../../common/gamepad-arming';
 import { modalRef } from '../../common/refs';
 import { faLock, faLockOpen, faSave } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
