@@ -7,7 +7,7 @@ import { Topic } from 'roslib';
 
 const RATE = 20.0;
 const GRIPPER_VEL_SCALE = 500; // 200 * 0.1 deg/s = 20.0 deg/s
-const GRIPPER_STOP_REPEATS = 4;
+const GRIPPER_STOP_REPEATS = 2;
 
 enum AxisType {
   AXIS,

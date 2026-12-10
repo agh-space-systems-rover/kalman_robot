@@ -23,7 +23,7 @@ let armAxesLocksTopic: Topic<ArmAxesLocks> | null = null;
 
 let lastServoLinearScale: number | null = 0.5;
 let lastServoRotationalScale: number | null = 0.5;
-let lastGripperTorqueLimit: number | null = 1000;
+let lastGripperTorqueLimit: number | null = 500;
 let lastStatusPose: string = 'UNKNOWN';
 let lastStatusTrajectory: string = 'UNKNOWN';
 
@@ -285,7 +285,7 @@ function setRotationalScaleTo(value: number) {
 
 function setGripperTorqueLimitTo(value: number) {
   if (setGripperTorqueLimit) {
-    const clampedValue = Math.max(5, Math.min(1000, Math.round(value)));
+    const clampedValue = Math.max(35, Math.min(1000, Math.round(value)));
     setGripperTorqueLimit.publish({ data: clampedValue });
     lastGripperTorqueLimit = clampedValue;
   }

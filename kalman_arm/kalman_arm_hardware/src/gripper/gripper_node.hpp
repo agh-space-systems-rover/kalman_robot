@@ -48,18 +48,13 @@ private:
 
   std::atomic<uint8_t> calib_status_{0};
 
-  rclcpp::TimerBase::SharedPtr vel_ctrl_timer_;
-  std::mutex vel_ctrl_mutex_;
-  Dual<double> measured_pos_01deg_{0.0, 0.0};
-  Dual<double> target_pos_01deg_{0.0, 0.0};
-  Dual<int16_t> requested_vel_01deg_s_{0, 0};
-  bool target_initialized_{false};
-  rclcpp::Time last_vel_cmd_time_{0, 0, RCL_ROS_TIME};
-  rclcpp::Time last_ctrl_time_{0, 0, RCL_ROS_TIME};
-  double vel_ctrl_rate_hz_{50.0};
-  double vel_cmd_timeout_s_{0.18};
-  double vel_track_kp_{4.0};
+  std::mutex vel_mutex_;
+  Dual<int16_t> requested_vel_{0, 0};
+  rclcpp::Time last_vel_time_{0, 0, RCL_ROS_TIME};
+  bool velocity_active_{false};
+  rclcpp::TimerBase::SharedPtr vel_timer_;
   int vel_cmd_limit_01deg_s_{500};
+  double vel_cmd_timeout_s_{0.18};
 
   // Publishers
   rclcpp::Publisher<std_msgs::msg::Int16MultiArray>::SharedPtr pos_dual_pub_;

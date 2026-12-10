@@ -1,7 +1,6 @@
 #include "gripper/gripper_node.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <stdexcept>
 
 namespace kalman_arm::gripper {
@@ -18,9 +17,6 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
   urdf_limits_.min        = declare_parameter<double>("min_urdf_rad", -0.10);
   urdf_limits_.max        = declare_parameter<double>("max_urdf_rad", 1.57);
   block_cmd_during_calib_ = declare_parameter<bool>("block_cmd_during_calib", true);
-  vel_ctrl_rate_hz_       = declare_parameter<double>("vel_ctrl_rate_hz", 50.0);
-  vel_cmd_timeout_s_      = declare_parameter<double>("vel_cmd_timeout_s", 0.18);
-  vel_track_kp_           = declare_parameter<double>("vel_track_kp", 4.0);
   vel_cmd_limit_01deg_s_  = declare_parameter<int>("vel_cmd_limit_01deg_s", 500);
 
   // Telemetry and RViz publishers
@@ -34,15 +30,13 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
   cmd_pos_dual_sub_ = create_subscription<std_msgs::msg::Int16MultiArray>(
     "/gripper/command_position_dual", 10,
     [this](const std_msgs::msg::Int16MultiArray::SharedPtr msg) {
-      if (msg->data.size() != 2) {
-        RCLCPP_WARN(get_logger(), "command_position_dual requires 2 values [upper_deg, lower_deg]");
-        return;
-      }
+      if (msg->data.size() != 2) return;
       if (block_cmd_during_calib_ &&
-          calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) {
-        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
-                             "Ignoring 0xE2: gripper calibration in progress");
-        return;
+          calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) return;
+
+      {
+        std::lock_guard<std::mutex> lock(vel_mutex_);
+        velocity_active_ = false;
       }
 
       Dual<int16_t> cmd{};
@@ -54,27 +48,21 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
       can_->send(GripperCanProtocol::encodeSetPosition(cmd.upper, cmd.lower));
     });
 
-  // Per-servo velocity [upper, lower] in 0.1 deg/s -> 0xE1
+  // Per-servo velocity [upper, lower] in 0.1 deg/s -> 0xE1 (direct passthrough)
   cmd_vel_dual_sub_ = create_subscription<std_msgs::msg::Int16MultiArray>(
     "/gripper/command_velocity_dual", 10,
     [this](const std_msgs::msg::Int16MultiArray::SharedPtr msg) {
-      if (msg->data.size() != 2) {
-        RCLCPP_WARN(get_logger(), "command_velocity_dual requires 2 values [upper_0.1deg_s, lower_0.1deg_s]");
-        return;
-      }
+      if (msg->data.size() != 2) return;
       if (block_cmd_during_calib_ &&
-          calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) {
-        RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 1000,
-                             "Ignoring 0xE1: gripper calibration in progress");
-        return;
-      }
+          calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) return;
 
-      {
-        std::lock_guard<std::mutex> lock(vel_ctrl_mutex_);
-        requested_vel_01deg_s_.upper = msg->data[0];
-        requested_vel_01deg_s_.lower = msg->data[1];
-        last_vel_cmd_time_ = now();
-      }
+      std::lock_guard<std::mutex> lock(vel_mutex_);
+      requested_vel_.upper = static_cast<int16_t>(
+        std::clamp<int>(msg->data[0], -vel_cmd_limit_01deg_s_, vel_cmd_limit_01deg_s_));
+      requested_vel_.lower = static_cast<int16_t>(
+        std::clamp<int>(msg->data[1], -vel_cmd_limit_01deg_s_, vel_cmd_limit_01deg_s_));
+      last_vel_time_ = now();
+      velocity_active_ = true;
     });
 
   // Shared torque limit (0..1000) -> 0xE7
@@ -132,76 +120,33 @@ GripperNode::GripperNode(std::unique_ptr<can::ICanInterface> can_iface)
     throw std::runtime_error("Failed to open CAN interface: " + can_iface_name_);
   }
 
-  can_->startReceive([this](const can::CanFrame& frame) { onCanFrame(frame); });
-
-  const auto period_ms = std::max<int64_t>(1, static_cast<int64_t>(std::llround(1000.0 / vel_ctrl_rate_hz_)));
-  vel_ctrl_timer_ = create_wall_timer(std::chrono::milliseconds(period_ms), [this]() {
-    if (block_cmd_during_calib_ &&
-        calib_status_.load() == static_cast<uint8_t>(CalibrationStatus::InProgress)) {
-      return;
-    }
-
-    const auto now_t = now();
-    Dual<int16_t> cmd_vel{0, 0};
+  vel_timer_ = create_wall_timer(std::chrono::milliseconds(25), [this]() {
+    Dual<int16_t> vel_to_send{0, 0};
     {
-      std::lock_guard<std::mutex> lock(vel_ctrl_mutex_);
-
-      const bool fresh_vel = (now_t - last_vel_cmd_time_).seconds() < vel_cmd_timeout_s_;
-
-      if (!target_initialized_) {
-        if (fresh_vel) {
-          cmd_vel.upper = requested_vel_01deg_s_.upper;
-          cmd_vel.lower = requested_vel_01deg_s_.lower;
-        }
-      } else {
-        double dt = 0.0;
-        if (last_ctrl_time_.nanoseconds() != 0) {
-          dt = (now_t - last_ctrl_time_).seconds();
-        }
-        dt = std::clamp(dt, 0.0, 0.2);
-
-        if (fresh_vel) {
-          target_pos_01deg_.upper += static_cast<double>(requested_vel_01deg_s_.upper) * dt;
-          target_pos_01deg_.lower += static_cast<double>(requested_vel_01deg_s_.lower) * dt;
-        }
-
-        Dual<Limits<int16_t>> lim{};
-        {
-          std::lock_guard<std::mutex> lim_lock(limits_mutex_);
-          lim = limits_;
-        }
-        target_pos_01deg_.upper = std::clamp(target_pos_01deg_.upper,
-                                             static_cast<double>(lim.upper.min),
-                                             static_cast<double>(lim.upper.max));
-        target_pos_01deg_.lower = std::clamp(target_pos_01deg_.lower,
-                                             static_cast<double>(lim.lower.min),
-                                             static_cast<double>(lim.lower.max));
-
-        const double err_upper = target_pos_01deg_.upper - measured_pos_01deg_.upper;
-        const double err_lower = target_pos_01deg_.lower - measured_pos_01deg_.lower;
-
-        cmd_vel.upper = static_cast<int16_t>(std::clamp(
-          static_cast<int>(std::lround(vel_track_kp_ * err_upper)),
-          -vel_cmd_limit_01deg_s_,
-          vel_cmd_limit_01deg_s_));
-        cmd_vel.lower = static_cast<int16_t>(std::clamp(
-          static_cast<int>(std::lround(vel_track_kp_ * err_lower)),
-          -vel_cmd_limit_01deg_s_,
-          vel_cmd_limit_01deg_s_));
+      std::lock_guard<std::mutex> lock(vel_mutex_);
+      if (!velocity_active_) {
+        return;
       }
 
-      last_ctrl_time_ = now_t;
+      const bool is_fresh = (now() - last_vel_time_).seconds() < vel_cmd_timeout_s_;
+      if (is_fresh) {
+        vel_to_send = requested_vel_;
+      } else {
+        velocity_active_ = false;
+      }
     }
 
-    can_->send(GripperCanProtocol::encodeSetVelocity(cmd_vel.upper, cmd_vel.lower));
+    can_->send(GripperCanProtocol::encodeSetVelocity(vel_to_send.upper, vel_to_send.lower));
   });
+
+  can_->startReceive([this](const can::CanFrame& frame) { onCanFrame(frame); });
 
   RCLCPP_INFO(get_logger(), "GripperNode started on %s", can_iface_name_.c_str());
 }
 
 GripperNode::~GripperNode() {
-  if (vel_ctrl_timer_) {
-    vel_ctrl_timer_->cancel();
+  if (vel_timer_) {
+    vel_timer_->cancel();
   }
   if (can_) {
     can_->stopReceive();
@@ -215,18 +160,9 @@ double GripperNode::degToUrdfRad(int16_t value_deg, const Limits<int16_t>& limit
   double ratio   = (clamped - static_cast<double>(limits.min)) / span;
   return urdf_limits_.min + ratio * (urdf_limits_.max - urdf_limits_.min);
 }
+
 void GripperNode::onCanFrame(const can::CanFrame& frame) {
   if (auto pos = GripperCanProtocol::decodePosition(frame)) {
-    {
-      std::lock_guard<std::mutex> lock(vel_ctrl_mutex_);
-      measured_pos_01deg_.upper = static_cast<double>(pos->upper);
-      measured_pos_01deg_.lower = static_cast<double>(pos->lower);
-      if (!target_initialized_) {
-        target_pos_01deg_ = measured_pos_01deg_;
-        target_initialized_ = true;
-      }
-    }
-
     std_msgs::msg::Int16MultiArray dual_msg;
     dual_msg.data = {pos->upper, pos->lower};
     pos_dual_pub_->publish(dual_msg);
