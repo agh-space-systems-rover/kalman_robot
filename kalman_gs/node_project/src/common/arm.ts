@@ -91,6 +91,15 @@ export function getNamesAndValues() {
     .slice(0, 6);
 }
 
+interface Float32 {
+  data: number;
+}
+
+let lastConditionNumber: number | null = null;
+export function getConditionNumber(): number | null {
+  return lastConditionNumber;
+}
+
 window.addEventListener('ros-connect', () => {
   const jointTopic = new Topic({
     ros: ros,
@@ -102,6 +111,17 @@ window.addEventListener('ros-connect', () => {
     const msg = message as JointState;
     lastJointState = msg;
     window.dispatchEvent(new CustomEvent('joint-state'));
+  });
+
+  const conditionNumberTopic = new Topic({
+    ros: ros,
+    name: '/station/arm/condition_number',
+    messageType: 'std_msgs/Float32'
+  });
+
+  conditionNumberTopic.subscribe((message: Float32) => {
+    lastConditionNumber = message.data;
+    window.dispatchEvent(new CustomEvent('condition-number'));
   });
 });
 

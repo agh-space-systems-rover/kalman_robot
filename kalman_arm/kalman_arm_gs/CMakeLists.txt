@@ -8,9 +8,14 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(ament_cmake_python REQUIRED)
-find_package(sensor_msgs REQUIRED)
+find_package(Eigen3 REQUIRED)
 find_package(kalman_interfaces REQUIRED)
+find_package(kdl_parser REQUIRED)
+find_package(orocos_kdl_vendor REQUIRED)
+find_package(orocos_kdl REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 
 
 add_executable(joint_republisher src/joint_republisher.cpp)
@@ -18,7 +23,11 @@ target_include_directories(joint_republisher PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(joint_republisher kalman_interfaces rclcpp)
+ament_target_dependencies(
+  joint_republisher
+  kalman_interfaces
+  rclcpp
+)
 target_compile_features(joint_republisher PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 
 install(TARGETS joint_republisher
@@ -42,7 +51,16 @@ target_include_directories(arm_state_republisher PUBLIC
 $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 $<INSTALL_INTERFACE:include>)
 
-ament_target_dependencies(arm_state_republisher kalman_interfaces rclcpp sensor_msgs)
+ament_target_dependencies(
+  arm_state_republisher
+  kalman_interfaces
+  kdl_parser
+  orocos_kdl
+  rclcpp
+  sensor_msgs
+  std_msgs
+)
+target_link_libraries(arm_state_republisher Eigen3::Eigen)
 target_compile_features(arm_state_republisher PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 
 install(TARGETS arm_state_republisher

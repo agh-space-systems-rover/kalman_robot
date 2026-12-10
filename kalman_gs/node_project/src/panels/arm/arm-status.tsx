@@ -12,6 +12,7 @@ import {
     getNamesAndValues,
     lastJointState,
     ArmPose,
+    getConditionNumber,
     CUSTOM_POSES_KEY,
     WARN_THRESHOLD,
     ERROR_THRESHOLD
@@ -28,8 +29,7 @@ interface ArmStatusProps {
 }
 
 export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
-    const [, setRerenderCount] = useState(0);
-    const [linearScale, setLinearScale] = useState<number | null>(lastServoLinearScale);
+    const [, setRerenderCount] = useState(0); const [linearScale, setLinearScale] = useState<number | null>(lastServoLinearScale);
     const [rotationalScale, setRotationalScale] = useState<number | null>(lastServoRotationalScale);
 
     const rerender = useCallback(() => {
@@ -44,12 +44,14 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
         window.addEventListener('servo-rotational-scale', rerender);
         window.addEventListener('arm-axis-lock-update', rerender);
         window.addEventListener('arm-joint-lock-update', rerender);
+        window.addEventListener('condition-number', rerender);
         return () => {
         window.removeEventListener('joint-state', rerender);
         window.removeEventListener('servo-linear-scale', rerender);
         window.removeEventListener('servo-rotational-scale', rerender);
         window.removeEventListener('arm-axis-lock-update', rerender);
         window.removeEventListener('arm-joint-lock-update', rerender);
+        window.removeEventListener('condition-number', rerender);
         };
     }, [rerender]);
 
@@ -166,6 +168,18 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
         });
     };
 
+    const SAFE_CONDITION_NUMBER_THRESHOLD = 1 / 200;
+
+    const conditionNumberInverse: number | null = getConditionNumber();
+
+    const getConditionNumberStyle = (value: number | null): string => {
+      if (value == null)
+        return '';
+      if (value >= SAFE_CONDITION_NUMBER_THRESHOLD)
+        return 'condition-number-regular';
+      return 'condition-number-danger';
+    };
+
     return (
         <div className={styles['arm-status']}>
         <div className={styles['header-container']}>
@@ -184,6 +198,11 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
             <div className={styles['joint-column']}>{jointValues}</div>
             <div className={`${styles['joint-column']} ${styles['align-right']}`}>{jointRangeRight}</div>
         </div>
+        <h3 className={styles['scales-header']} style={{display: 'block', textAlign: 'center'}}>
+          Singularity: <span className={styles[getConditionNumberStyle(conditionNumberInverse)]}>
+          {conditionNumberInverse?.toFixed(4) ?? 'N/A'}
+        </span>
+        </h3>
 
         <h3 className={styles['scales-header']}>Scales</h3>
         <div className={styles['scales']}>
