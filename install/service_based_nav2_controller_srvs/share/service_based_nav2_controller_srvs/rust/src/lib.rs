@@ -1,0 +1,1 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/service_based_nav2_controller_srvs/rosidl_generator_rs/service_based_nav2_controller_srvs/rust/src/lib.rs

@@ -1,0 +1,1 @@
+ament_cmake_symlink_install_targets("TARGET_FILES" "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arm_gs/joint_republisher" "TARGETS" "joint_republisher" "DESTINATION" "lib/kalman_arm_gs")

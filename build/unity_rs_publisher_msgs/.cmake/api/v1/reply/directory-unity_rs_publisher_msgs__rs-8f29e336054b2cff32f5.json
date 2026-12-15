@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "unity_rs_publisher_msgs__rs",
+		"source" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/unity_rs_publisher_msgs/unity_rs_publisher_msgs__rs"
+	}
+}

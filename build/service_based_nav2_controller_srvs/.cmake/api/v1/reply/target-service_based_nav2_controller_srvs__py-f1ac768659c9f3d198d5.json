@@ -1,0 +1,79 @@
+{
+	"backtrace" : 1,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_custom_target"
+		],
+		"files" : 
+		[
+			"/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/service_based_nav2_controller_srvs/service_based_nav2_controller_srvs__py/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 34,
+				"parent" : 0
+			}
+		]
+	},
+	"dependencies" : 
+	[
+		{
+			"id" : "service_based_nav2_controller_srvs::@6890427a1f51a3e7e1df"
+		}
+	],
+	"id" : "service_based_nav2_controller_srvs__py::@edcc219134bd6f0ecafd",
+	"name" : "service_based_nav2_controller_srvs__py",
+	"paths" : 
+	{
+		"build" : "service_based_nav2_controller_srvs__py",
+		"source" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/service_based_nav2_controller_srvs/service_based_nav2_controller_srvs__py"
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "",
+			"sourceIndexes" : 
+			[
+				0
+			]
+		},
+		{
+			"name" : "CMake Rules",
+			"sourceIndexes" : 
+			[
+				1,
+				2
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 1,
+			"isGenerated" : true,
+			"path" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/service_based_nav2_controller_srvs/service_based_nav2_controller_srvs__py/CMakeFiles/service_based_nav2_controller_srvs__py",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/service_based_nav2_controller_srvs/service_based_nav2_controller_srvs__py/CMakeFiles/service_based_nav2_controller_srvs__py.rule",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/service_based_nav2_controller_srvs/rosidl_generator_py/service_based_nav2_controller_srvs/_service_based_nav2_controller_srvs_s.ep.rosidl_typesupport_fastrtps_c.c.rule",
+			"sourceGroupIndex" : 1
+		}
+	],
+	"type" : "UTILITY"
+}

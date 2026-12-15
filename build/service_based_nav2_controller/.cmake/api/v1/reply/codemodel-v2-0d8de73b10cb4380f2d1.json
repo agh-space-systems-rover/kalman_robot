@@ -1,0 +1,79 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-43a6b470eef6b2e6e680.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "service_based_nav2_controller",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "service_based_nav2_controller::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-service_based_nav2_controller-c4a18b252f9667c1dad9.json",
+					"name" : "service_based_nav2_controller",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "service_based_nav2_controller_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-service_based_nav2_controller_uninstall-8ee795fbbc03582fab80.json",
+					"name" : "service_based_nav2_controller_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-55bfb73bc875329a7739.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/service_based_nav2_controller",
+		"source" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/vendor/service_based_nav2_controller/service_based_nav2_controller"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

@@ -1,0 +1,1 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/kalman_arm/kalman_arm_moveit_config/launch/moveit_rviz.launch.py

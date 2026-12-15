@@ -1,0 +1,19 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from kalman_interfaces/srv/ReadPkgConfigFile.srv
+// generated code does not contain a copyright notice
+
+
+module kalman_interfaces {
+  module srv {
+    struct ReadPkgConfigFile_Request {
+      string pkg;
+
+      string path;
+    };
+    struct ReadPkgConfigFile_Response {
+      string content;
+
+      boolean success;
+    };
+  };
+};

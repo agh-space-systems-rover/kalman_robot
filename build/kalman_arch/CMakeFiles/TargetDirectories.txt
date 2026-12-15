@@ -1,0 +1,15 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/uninstall.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/kalman_arch_uninstall.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/ament_cmake_python_symlink_kalman_arch.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/ament_cmake_python_build_kalman_arch_egg.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/record_video_node.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/record_video.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/slam_serialization_node.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/slam_serialization.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/test.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/edit_cache.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/rebuild_cache.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/list_install_components.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/install.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/install/local.dir
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arch/CMakeFiles/install/strip.dir

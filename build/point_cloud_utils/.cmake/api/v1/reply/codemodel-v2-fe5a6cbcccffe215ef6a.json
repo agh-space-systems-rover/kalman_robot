@@ -1,0 +1,178 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-bee1747b903fddcc6e82.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "point_cloud_utils",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "cloud_sync::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cloud_sync-4201c297a9c55e9ffc83.json",
+					"name" : "cloud_sync",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cloud_sync_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cloud_sync_node-c87a7ba2e19a5ccd194f.json",
+					"name" : "cloud_sync_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "obstacle_detection::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-obstacle_detection-eb22d5c10ebe2735b07c.json",
+					"name" : "obstacle_detection",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "obstacle_detection_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-obstacle_detection_node-352f2af0db2a685ffffe.json",
+					"name" : "obstacle_detection_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "point_cloud_utils_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-point_cloud_utils_uninstall-eec0cd6828d0ae788ae9.json",
+					"name" : "point_cloud_utils_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "radius_outlier_removal::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-radius_outlier_removal-66e143956e95267135fc.json",
+					"name" : "radius_outlier_removal",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "radius_outlier_removal_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-radius_outlier_removal_node-20ccfa3612e0e7dd877e.json",
+					"name" : "radius_outlier_removal_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "rgbd_cloud::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-rgbd_cloud-82773bc2aec3734e27c4.json",
+					"name" : "rgbd_cloud",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "rgbd_cloud_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-rgbd_cloud_node-33475dc8dc5cf398f888.json",
+					"name" : "rgbd_cloud_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "statistical_outlier_removal::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-statistical_outlier_removal-702f2e1adbedb6127f84.json",
+					"name" : "statistical_outlier_removal",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "statistical_outlier_removal_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-statistical_outlier_removal_node-5e9313c2b19085a7eaf8.json",
+					"name" : "statistical_outlier_removal_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-7b52ee94b0bf9cc56126.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "voxel_grid::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-voxel_grid-aad0b586085d50849ccb.json",
+					"name" : "voxel_grid",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "voxel_grid_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-voxel_grid_node-99d5eee07804f50be8ab.json",
+					"name" : "voxel_grid_node",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/point_cloud_utils",
+		"source" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/vendor/point_cloud_utils"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

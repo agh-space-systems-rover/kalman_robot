@@ -1,0 +1,1 @@
+ament_cmake_symlink_install_targets("TARGET_FILES" "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/point_cloud_utils/cloud_sync" "TARGETS" "cloud_sync" "DESTINATION" "lib/point_cloud_utils")

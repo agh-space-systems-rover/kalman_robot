@@ -1,0 +1,8 @@
+setup.py
+kalman_gs/__init__.py
+kalman_gs/gs_node.py
+kalman_gs/pkg_config_reader_node.py
+kalman_gs.egg-info/PKG-INFO
+kalman_gs.egg-info/SOURCES.txt
+kalman_gs.egg-info/dependency_links.txt
+kalman_gs.egg-info/top_level.txt

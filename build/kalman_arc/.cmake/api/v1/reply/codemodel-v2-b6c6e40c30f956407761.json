@@ -1,0 +1,256 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-27b0ebb723d997fd9d64.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				},
+				{
+					"build" : "gtest",
+					"jsonFile" : "directory-gtest-a2408fe1a73b92c5e636.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 1,
+					"source" : "/opt/ros/humble/src/gtest_vendor",
+					"targetIndexes" : 
+					[
+						7,
+						8
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"childIndexes" : 
+					[
+						1
+					],
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "kalman_arc",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						1
+					],
+					"name" : "gtest",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						7,
+						8
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_kalman_arc_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_kalman_arc_egg-a33eb92007dd2281f3fe.json",
+					"name" : "ament_cmake_python_build_kalman_arc_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_tools_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_tools_egg-2882e8f909b127a81d07.json",
+					"name" : "ament_cmake_python_build_tools_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_symlink_kalman_arc::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_symlink_kalman_arc-c3aedd58f37ce7eb5012.json",
+					"name" : "ament_cmake_python_symlink_kalman_arc",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_symlink_tools::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_symlink_tools-15eabb09af5bb9aeb429.json",
+					"name" : "ament_cmake_python_symlink_tools",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "cobs_test::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-cobs_test-16161869aa3ee432474b.json",
+					"name" : "cobs_test",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "darkest_rock_finder::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-darkest_rock_finder-72da8de03161490b6781.json",
+					"name" : "darkest_rock_finder",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "darkest_rock_finder_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-darkest_rock_finder_node-984dd5fec9ee548b1e44.json",
+					"name" : "darkest_rock_finder_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "gtest::@0af4add9fe94340e763e",
+					"jsonFile" : "target-gtest-6e9338965754ee88639b.json",
+					"name" : "gtest",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "gtest_main::@0af4add9fe94340e763e",
+					"jsonFile" : "target-gtest_main-d608ad60f43c100389c3.json",
+					"name" : "gtest_main",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "kalman_arc_cobs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-kalman_arc_cobs-a482038c129f2677d303.json",
+					"name" : "kalman_arc_cobs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "kalman_arc_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-kalman_arc_uninstall-de3fccd7ef143bceed0d.json",
+					"name" : "kalman_arc_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "peak_finder::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-peak_finder-ccc1e028596b209602fd.json",
+					"name" : "peak_finder",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "peak_finder_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-peak_finder_node-879bd832d382606324ac.json",
+					"name" : "peak_finder_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "rqt_rscp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-rqt_rscp-4474a3bda7b29ef64a93.json",
+					"name" : "rqt_rscp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "rqt_rscp_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-rqt_rscp_autogen-9eaf46f12970f0da8337.json",
+					"name" : "rqt_rscp_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "rscp_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-rscp_node-d1a0a0831ba8ff781dec.json",
+					"name" : "rscp_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "rscp_proto_messages::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-rscp_proto_messages-80d8f4556fd6e8997b3c.json",
+					"name" : "rscp_proto_messages",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "rscp_tcp_client::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-rscp_tcp_client-c902343706c2b9fdb7ac.json",
+					"name" : "rscp_tcp_client",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-33fa4c4100cd47749cc4.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arc",
+		"source" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/kalman_arc"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

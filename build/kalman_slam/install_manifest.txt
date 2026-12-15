@@ -1,0 +1,3 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_slam/lib/libdead_reckoning_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_slam/share/kalman_slam/cmake/kalman_slam-targetsExport.cmake
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_slam/share/kalman_slam/cmake/kalman_slam-targetsExport-noconfig.cmake

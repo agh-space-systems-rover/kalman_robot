@@ -1,0 +1,19 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from kalman_interfaces/msg/InstanceContour.msg
+// generated code does not contain a copyright notice
+
+#include "kalman_interfaces/msg/PixelPoint.idl"
+
+module kalman_interfaces {
+  module msg {
+    struct InstanceContour {
+      string id;
+
+      string class_id;
+
+      float score;
+
+      sequence<kalman_interfaces::msg::PixelPoint> points;
+    };
+  };
+};

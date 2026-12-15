@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "kalman_interfaces__py",
+		"source" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_interfaces/kalman_interfaces__py"
+	}
+}

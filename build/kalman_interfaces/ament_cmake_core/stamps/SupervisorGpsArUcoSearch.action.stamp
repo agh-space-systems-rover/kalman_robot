@@ -1,0 +1,7 @@
+geographic_msgs/GeoPoint initial_location
+uint16 marker_id
+---
+---
+string state
+bool marker_found
+geographic_msgs/GeoPoint marker_location

@@ -1,0 +1,53 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from kalman_interfaces/msg/ArmGoalStatus.msg
+// generated code does not contain a copyright notice
+
+
+module kalman_interfaces {
+  module msg {
+    module ArmGoalStatus_Constants {
+      @verbatim (language="comment", text=
+        "The goal was achieved successfully.")
+      const uint8 SUCCESS = 0;
+      @verbatim (language="comment", text=
+        "Sent cancel request to the action server, which is still processing the goal.")
+      const uint8 CANCELLING = 1;
+      @verbatim (language="comment", text=
+        "The goal was successfully cancelled.")
+      const uint8 CANCEL_SUCCESS = 2;
+      @verbatim (language="comment", text=
+        "The goal could not be cancelled")
+      const uint8 CANCEL_FAILED = 3;
+      @verbatim (language="comment", text=
+        "Received an abort request")
+      const uint8 ABORT_RECEIVED = 4;
+      @verbatim (language="comment", text=
+        "The goal was accepted by the action server")
+      const uint8 GOAL_ACCEPTED = 5;
+      @verbatim (language="comment", text=
+        "The goal was rejected by the action server")
+      const uint8 GOAL_REJECTED = 6;
+      @verbatim (language="comment", text=
+        "Failed to achieve the goal")
+      const uint8 FAILED = 7;
+      @verbatim (language="comment", text=
+        "Sent preempt request because another goal was received")
+      const uint8 PREEMPTING = 8;
+      @verbatim (language="comment", text=
+        "The goal ID is invalid")
+      const uint8 INVALID_ID = 9;
+      @verbatim (language="comment", text=
+        "uint8 TOO_FAR = 10 # The start of goal is too far from the current position" "\n"        "An exception occurred")
+      const uint8 EXCEPTION = 11;
+      @verbatim (language="comment", text=
+        "The goal is being sent to the action server")
+      const uint8 GOAL_SENDING = 12;
+      const uint8 IDLE = 255;
+    };
+    struct ArmGoalStatus {
+      @verbatim (language="comment", text=
+        "status id")
+      uint8 status;
+    };
+  };
+};

@@ -1,0 +1,21 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from kalman_interfaces/action/SupervisorMappingGoals.action
+// generated code does not contain a copyright notice
+
+#include "kalman_interfaces/msg/SupervisorMappingGoal.idl"
+
+module kalman_interfaces {
+  module action {
+    struct SupervisorMappingGoals_Goal {
+      sequence<kalman_interfaces::msg::SupervisorMappingGoal> goals;
+    };
+    struct SupervisorMappingGoals_Result {
+      uint8 structure_needs_at_least_one_member;
+    };
+    struct SupervisorMappingGoals_Feedback {
+      string state;
+
+      uint8 current_goal;
+    };
+  };
+};

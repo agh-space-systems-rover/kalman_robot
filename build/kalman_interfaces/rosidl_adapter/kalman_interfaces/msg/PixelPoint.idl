@@ -1,0 +1,14 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from kalman_interfaces/msg/PixelPoint.msg
+// generated code does not contain a copyright notice
+
+
+module kalman_interfaces {
+  module msg {
+    struct PixelPoint {
+      int32 x;
+
+      int32 y;
+    };
+  };
+};

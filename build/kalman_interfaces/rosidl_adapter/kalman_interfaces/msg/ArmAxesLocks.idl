@@ -1,0 +1,22 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from kalman_interfaces/msg/ArmAxesLocks.msg
+// generated code does not contain a copyright notice
+
+
+module kalman_interfaces {
+  module msg {
+    struct ArmAxesLocks {
+      boolean x;
+
+      boolean y;
+
+      boolean z;
+
+      boolean roll;
+
+      boolean pitch;
+
+      boolean yaw;
+    };
+  };
+};

@@ -1,0 +1,1 @@
+ros2launch;rclpy;geometry_msgs;python-utm-pip;map_msgs;python3-numpy;vision_msgs;lifecycle_msgs;ament_lint_auto;ament_lint_common

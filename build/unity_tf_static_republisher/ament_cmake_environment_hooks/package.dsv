@@ -1,0 +1,4 @@
+source;share/unity_tf_static_republisher/local_setup.bash
+source;share/unity_tf_static_republisher/local_setup.dsv
+source;share/unity_tf_static_republisher/local_setup.sh
+source;share/unity_tf_static_republisher/local_setup.zsh

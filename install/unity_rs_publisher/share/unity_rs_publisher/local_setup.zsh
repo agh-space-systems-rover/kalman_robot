@@ -1,0 +1,1 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/unity_rs_publisher/ament_cmake_environment_hooks/local_setup.zsh

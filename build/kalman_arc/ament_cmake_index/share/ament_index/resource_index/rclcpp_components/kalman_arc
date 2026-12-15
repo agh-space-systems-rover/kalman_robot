@@ -1,0 +1,2 @@
+kalman_arc::PeakFinder;lib/libpeak_finder_node.so
+rock_finder::DarkestRockFinder;lib/libdarkest_rock_finder_node.so

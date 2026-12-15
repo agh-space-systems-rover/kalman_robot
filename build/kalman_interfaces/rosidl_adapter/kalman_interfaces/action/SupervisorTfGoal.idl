@@ -1,0 +1,19 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from kalman_interfaces/action/SupervisorTfGoal.action
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/PointStamped.idl"
+
+module kalman_interfaces {
+  module action {
+    struct SupervisorTfGoal_Goal {
+      geometry_msgs::msg::PointStamped location;
+    };
+    struct SupervisorTfGoal_Result {
+      uint8 structure_needs_at_least_one_member;
+    };
+    struct SupervisorTfGoal_Feedback {
+      string state;
+    };
+  };
+};

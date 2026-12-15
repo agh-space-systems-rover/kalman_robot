@@ -1,0 +1,1 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_supervisor/ament_cmake_python/kalman_supervisor/kalman_supervisor.egg-info/SOURCES.txt

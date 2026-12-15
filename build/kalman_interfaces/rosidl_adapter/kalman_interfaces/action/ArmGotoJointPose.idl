@@ -1,0 +1,21 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from kalman_interfaces/action/ArmGotoJointPose.action
+// generated code does not contain a copyright notice
+
+#include "kalman_interfaces/msg/ArmValues.idl"
+
+module kalman_interfaces {
+  module action {
+    struct ArmGotoJointPose_Goal {
+      kalman_interfaces::msg::ArmValues target_pos;
+
+      uint8 ignore_mask;
+    };
+    struct ArmGotoJointPose_Result {
+      uint8 structure_needs_at_least_one_member;
+    };
+    struct ArmGotoJointPose_Feedback {
+      kalman_interfaces::msg::ArmValues current_pos;
+    };
+  };
+};

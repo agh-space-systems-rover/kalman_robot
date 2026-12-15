@@ -1,0 +1,3 @@
+source;share/kalman_arc/environment/ament_prefix_path.sh
+source;share/kalman_arc/environment/path.sh
+source;share/kalman_arc/environment/pythonpath.sh

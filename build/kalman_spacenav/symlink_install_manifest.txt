@@ -1,0 +1,17 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/lib/kalman_spacenav/throttle_output
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/launch/spacenav.launch.py
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/ament_index/resource_index/package_run_dependencies/kalman_spacenav
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/ament_index/resource_index/parent_prefix_path/kalman_spacenav
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/environment/ament_prefix_path.sh
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/environment/ament_prefix_path.dsv
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/environment/path.sh
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/environment/path.dsv
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/local_setup.bash
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/local_setup.sh
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/local_setup.zsh
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/local_setup.dsv
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/package.dsv
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/ament_index/resource_index/packages/kalman_spacenav
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/cmake/kalman_spacenavConfig.cmake
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/cmake/kalman_spacenavConfig-version.cmake
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_spacenav/share/kalman_spacenav/package.xml

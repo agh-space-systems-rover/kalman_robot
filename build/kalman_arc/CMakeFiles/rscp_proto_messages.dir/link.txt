@@ -1,0 +1,2 @@
+/usr/bin/ar qc librscp_proto_messages.a CMakeFiles/rscp_proto_messages.dir/proto/rscp.pb.cc.o
+/usr/bin/ranlib librscp_proto_messages.a

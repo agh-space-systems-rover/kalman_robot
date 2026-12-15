@@ -1,0 +1,17 @@
+[package]
+name = "unity_rs_publisher_msgs"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+rosidl_runtime_rs = "0.6"
+serde = { version = "1", optional = true, features = ["derive"] }
+serde-big-array = { version = "0.5.1", optional = true }
+
+# ROS Dependencies
+
+[features]
+serde = ['dep:serde', 'dep:serde-big-array', 'rosidl_runtime_rs/serde']
+
+[package.metadata.ros-env]
+include = true

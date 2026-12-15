@@ -1,0 +1,10 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm2/lib/libtwist_ik_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm2/lib/libpose_ik_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm2/lib/libgoto_joint_pose_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm2/lib/libpanel_layout_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm2/lib/libpanel_tracker_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm2/lib/libpanel_rectifier_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm2/lib/libpanel_click_marker_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm2/lib/libbt_panel_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm2/share/kalman_arm2/cmake/kalman_arm2-targetsExport.cmake
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm2/share/kalman_arm2/cmake/kalman_arm2-targetsExport-noconfig.cmake

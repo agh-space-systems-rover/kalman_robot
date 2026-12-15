@@ -1,0 +1,1 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/joy_linux/ament_cmake_environment_hooks/local_setup.sh

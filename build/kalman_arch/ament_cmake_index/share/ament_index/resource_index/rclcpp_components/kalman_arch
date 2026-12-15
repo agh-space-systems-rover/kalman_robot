@@ -1,0 +1,2 @@
+kalman_arch::RecordVideo;lib/librecord_video_node.so
+kalman_arch::SlamSerialization;lib/libslam_serialization_node.so

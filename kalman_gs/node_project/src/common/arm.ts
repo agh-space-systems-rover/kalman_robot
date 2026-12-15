@@ -234,19 +234,19 @@ window.addEventListener('ros-connect', () => {
   });
 
   setLinearScale.subscribe((message) => {
-    const msg = message as {data: number};
+    const msg = message as { data: number };
     lastServoLinearScale = msg.data;
     window.dispatchEvent(new CustomEvent('servo-linear-scale'));
   });
 
   setRotationalScale.subscribe((message) => {
-    const msg = message as {data: number};
+    const msg = message as { data: number };
     lastServoRotationalScale = msg.data;
     window.dispatchEvent(new CustomEvent('servo-rotational-scale'));
   });
 
   setGripperTorqueLimit.subscribe((message) => {
-    const msg = message as {data: number};
+    const msg = message as { data: number };
     lastGripperTorqueLimit = msg.data;
     window.dispatchEvent(new CustomEvent('gripper-torque-limit'));
   });
@@ -274,6 +274,7 @@ function setLinearScaleTo(value: number) {
     setLinearScale.publish({ data: value });
     lastServoLinearScale = value;
   }
+  window.dispatchEvent(new CustomEvent('servo-linear-scale'));
 }
 
 function setRotationalScaleTo(value: number) {
@@ -281,6 +282,7 @@ function setRotationalScaleTo(value: number) {
     setRotationalScale.publish({ data: value });
     lastServoRotationalScale = value;
   }
+  window.dispatchEvent(new CustomEvent('servo-rotational-scale'));
 }
 
 function setGripperTorqueLimitTo(value: number) {
@@ -289,6 +291,7 @@ function setGripperTorqueLimitTo(value: number) {
     setGripperTorqueLimit.publish({ data: clampedValue });
     lastGripperTorqueLimit = clampedValue;
   }
+  window.dispatchEvent(new CustomEvent('gripper-torque-limit'));
 }
 
 function abortPose() {

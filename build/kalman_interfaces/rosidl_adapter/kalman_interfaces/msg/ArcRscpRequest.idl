@@ -1,0 +1,39 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from kalman_interfaces/msg/ArcRscpRequest.msg
+// generated code does not contain a copyright notice
+
+
+module kalman_interfaces {
+  module msg {
+    module ArcRscpRequest_Constants {
+      const int32 ARM_DISARM = 0;
+      const int32 SET_STAGE = 1;
+      const int32 NAV_TO_GPS = 2;
+      const int32 SEARCH_AREA = 3;
+      const int32 START_EXPLORATION = 4;
+    };
+    struct ArcRscpRequest {
+      int32 type;
+
+      @verbatim (language="comment", text=
+        "ARM_DISARM")
+      boolean arm;
+
+      @verbatim (language="comment", text=
+        "SET_STAGE")
+      uint32 stage;
+
+      @verbatim (language="comment", text=
+        "NAV_TO_GPS")
+      double latitude;
+
+      double longitude;
+
+      @verbatim (language="comment", text=
+        "SEARCH_AREA" "\n"
+        "Reuse center from NAV_TO_GPS" "\n"
+        "The radius (in meters).")
+      float radius;
+    };
+  };
+};

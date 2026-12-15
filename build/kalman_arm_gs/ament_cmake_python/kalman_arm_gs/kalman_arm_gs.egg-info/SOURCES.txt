@@ -1,0 +1,8 @@
+setup.py
+kalman_arm_gs/__init__.py
+kalman_arm_gs/magnetometer_driver_node.py
+kalman_arm_gs/magnetometer_mock_node.py
+kalman_arm_gs.egg-info/PKG-INFO
+kalman_arm_gs.egg-info/SOURCES.txt
+kalman_arm_gs.egg-info/dependency_links.txt
+kalman_arm_gs.egg-info/top_level.txt

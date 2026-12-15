@@ -1,0 +1,1 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_nav2/ament_cmake_core/kalman_nav2Config-version.cmake

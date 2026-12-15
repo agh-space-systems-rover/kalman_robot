@@ -1,0 +1,258 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-44cc747aa1ed917bc4f8.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						18
+					]
+				},
+				{
+					"build" : "unity_rs_publisher_msgs__py",
+					"jsonFile" : "directory-unity_rs_publisher_msgs__py-63502ba0cd345657cb43.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/unity_rs_publisher_msgs/unity_rs_publisher_msgs__py",
+					"targetIndexes" : 
+					[
+						5
+					]
+				},
+				{
+					"build" : "unity_rs_publisher_msgs__rs",
+					"jsonFile" : "directory-unity_rs_publisher_msgs__rs-8f29e336054b2cff32f5.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/unity_rs_publisher_msgs/unity_rs_publisher_msgs__rs",
+					"targetIndexes" : 
+					[
+						17
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"name" : "unity_rs_publisher_msgs",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_unity_rs_publisher_msgs_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_unity_rs_publisher_msgs_egg-957cea3618a696447ae9.json",
+					"name" : "ament_cmake_python_build_unity_rs_publisher_msgs_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_symlink_unity_rs_publisher_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_symlink_unity_rs_publisher_msgs-9f247599feffbe645260.json",
+					"name" : "ament_cmake_python_symlink_unity_rs_publisher_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-8500e414a8def24c1abe.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs-535ddeaa9b6f071a300c.json",
+					"name" : "unity_rs_publisher_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__cpp-435958174d154ef52c02.json",
+					"name" : "unity_rs_publisher_msgs__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "unity_rs_publisher_msgs__py::@8c06616fd8360c4546ca",
+					"jsonFile" : "target-unity_rs_publisher_msgs__py-06fcb7c6ca0874a09367.json",
+					"name" : "unity_rs_publisher_msgs__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rosidl_generator_c-3224fdf462008dfe839c.json",
+					"name" : "unity_rs_publisher_msgs__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rosidl_generator_py-1fe400034177345b1a14.json",
+					"name" : "unity_rs_publisher_msgs__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rosidl_typesupport_c-3ca48f69b3752fc4e06d.json",
+					"name" : "unity_rs_publisher_msgs__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__rosidl_typesupport_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rosidl_typesupport_c__pyext-a97299398e42cfe7b131.json",
+					"name" : "unity_rs_publisher_msgs__rosidl_typesupport_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rosidl_typesupport_cpp-8a3a342c385eac5b0b9b.json",
+					"name" : "unity_rs_publisher_msgs__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rosidl_typesupport_fastrtps_c-0dfb1bc43af8747045ba.json",
+					"name" : "unity_rs_publisher_msgs__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__rosidl_typesupport_fastrtps_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rosidl_typesupport_fastrtps_c__pyext-1210dc9a0ce117739323.json",
+					"name" : "unity_rs_publisher_msgs__rosidl_typesupport_fastrtps_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rosidl_typesupport_fastrtps_cpp-4aca5eec6cb574b44dc1.json",
+					"name" : "unity_rs_publisher_msgs__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rosidl_typesupport_introspection_c-78061355f301795ab5a4.json",
+					"name" : "unity_rs_publisher_msgs__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__rosidl_typesupport_introspection_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rosidl_typesupport_introspection_c__pyext-12a5b6b65187da78ef79.json",
+					"name" : "unity_rs_publisher_msgs__rosidl_typesupport_introspection_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rosidl_typesupport_introspection_cpp-bc54ca5f33b99fa4930b.json",
+					"name" : "unity_rs_publisher_msgs__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "unity_rs_publisher_msgs__rs::@33a5ab4cb53065d3a0a1",
+					"jsonFile" : "target-unity_rs_publisher_msgs__rs-3c4003fe67820da6ce8a.json",
+					"name" : "unity_rs_publisher_msgs__rs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "unity_rs_publisher_msgs_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-unity_rs_publisher_msgs_uninstall-7fc0c502e74f6d2541e6.json",
+					"name" : "unity_rs_publisher_msgs_uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/unity_rs_publisher_msgs",
+		"source" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/vendor/unity_sim/unity_rs_publisher_msgs"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

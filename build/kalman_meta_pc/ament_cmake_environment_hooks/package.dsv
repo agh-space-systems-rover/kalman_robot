@@ -1,0 +1,4 @@
+source;share/kalman_meta_pc/local_setup.bash
+source;share/kalman_meta_pc/local_setup.dsv
+source;share/kalman_meta_pc/local_setup.sh
+source;share/kalman_meta_pc/local_setup.zsh

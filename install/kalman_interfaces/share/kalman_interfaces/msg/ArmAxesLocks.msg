@@ -1,0 +1,1 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/kalman_interfaces/msg/ArmAxesLocks.msg

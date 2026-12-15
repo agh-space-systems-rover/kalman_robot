@@ -1,0 +1,22 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from kalman_interfaces/msg/Camera2Dof.msg
+// generated code does not contain a copyright notice
+
+
+module kalman_interfaces {
+  module msg {
+    struct Camera2Dof {
+      @verbatim (language="comment", text=
+        "selects which camera (used to resolve servo IDs on the driver side)")
+      uint8 camera_id;
+
+      @verbatim (language="comment", text=
+        "degrees")
+      float yaw;
+
+      @verbatim (language="comment", text=
+        "degrees")
+      float pitch;
+    };
+  };
+};

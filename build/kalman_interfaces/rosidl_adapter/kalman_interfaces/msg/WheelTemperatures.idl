@@ -1,0 +1,19 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from kalman_interfaces/msg/WheelTemperatures.msg
+// generated code does not contain a copyright notice
+
+#include "kalman_interfaces/msg/WheelTemperature.idl"
+
+module kalman_interfaces {
+  module msg {
+    struct WheelTemperatures {
+      kalman_interfaces::msg::WheelTemperature front_left;
+
+      kalman_interfaces::msg::WheelTemperature front_right;
+
+      kalman_interfaces::msg::WheelTemperature back_left;
+
+      kalman_interfaces::msg::WheelTemperature back_right;
+    };
+  };
+};

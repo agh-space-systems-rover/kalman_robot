@@ -1,0 +1,10 @@
+setup.py
+kalman_arm2/__init__.py
+kalman_arm2/arm1_moveit_compat_node.py
+kalman_arm2/gamepad_control_node.py
+kalman_arm2/joint_republisher_node.py
+kalman_arm2/rosbridge_client_node.py
+kalman_arm2.egg-info/PKG-INFO
+kalman_arm2.egg-info/SOURCES.txt
+kalman_arm2.egg-info/dependency_links.txt
+kalman_arm2.egg-info/top_level.txt

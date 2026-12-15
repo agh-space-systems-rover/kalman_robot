@@ -6,6 +6,7 @@
   justify-content: center;
   user-select: none;
   flex-direction: row;
+  overflow-y: auto;
 }
 
 .status {
@@ -186,8 +187,8 @@ input[type='range']::-moz-range-track {
   display: flex;
   flex-direction: row;
   gap: 30px;
-  height: 500px;
   align-items: stretch;
+  margin-bottom: .5em;
 }
 .pose-requester {
   display: flex;

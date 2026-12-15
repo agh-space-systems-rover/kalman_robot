@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "service_based_nav2_controller_srvs__rs",
+		"source" : "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/service_based_nav2_controller_srvs/service_based_nav2_controller_srvs__rs"
+	}
+}

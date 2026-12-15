@@ -1,0 +1,4 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_master/lib/libarm_twist_driver_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_master/lib/librfid_driver_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_master/share/kalman_master/cmake/kalman_master-targetsExport.cmake
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_master/share/kalman_master/cmake/kalman_master-targetsExport-noconfig.cmake

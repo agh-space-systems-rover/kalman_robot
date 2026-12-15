@@ -1,0 +1,25 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from kalman_interfaces/action/SupervisorGpsArUcoSearch.action
+// generated code does not contain a copyright notice
+
+#include "geographic_msgs/msg/GeoPoint.idl"
+
+module kalman_interfaces {
+  module action {
+    struct SupervisorGpsArUcoSearch_Goal {
+      geographic_msgs::msg::GeoPoint initial_location;
+
+      uint16 marker_id;
+    };
+    struct SupervisorGpsArUcoSearch_Result {
+      uint8 structure_needs_at_least_one_member;
+    };
+    struct SupervisorGpsArUcoSearch_Feedback {
+      string state;
+
+      boolean marker_found;
+
+      geographic_msgs::msg::GeoPoint marker_location;
+    };
+  };
+};

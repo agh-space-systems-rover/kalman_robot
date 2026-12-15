@@ -1,0 +1,11 @@
+source;share/unity_tf_static_republisher/hook/cmake_prefix_path.ps1
+source;share/unity_tf_static_republisher/hook/cmake_prefix_path.dsv
+source;share/unity_tf_static_republisher/hook/cmake_prefix_path.sh
+source;share/unity_tf_static_republisher/hook/ld_library_path_lib.ps1
+source;share/unity_tf_static_republisher/hook/ld_library_path_lib.dsv
+source;share/unity_tf_static_republisher/hook/ld_library_path_lib.sh
+source;share/unity_tf_static_republisher/local_setup.bash
+source;share/unity_tf_static_republisher/local_setup.dsv
+source;share/unity_tf_static_republisher/local_setup.ps1
+source;share/unity_tf_static_republisher/local_setup.sh
+source;share/unity_tf_static_republisher/local_setup.zsh

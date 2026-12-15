@@ -1,0 +1,17 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from kalman_interfaces/msg/ArmPoseSelect.msg
+// generated code does not contain a copyright notice
+
+
+module kalman_interfaces {
+  module msg {
+    module ArmPoseSelect_Constants {
+      const uint8 RESET_4_AND_6 = 0;
+    };
+    struct ArmPoseSelect {
+      @verbatim (language="comment", text=
+        "pose number to execute")
+      uint8 pose_id;
+    };
+  };
+};

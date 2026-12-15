@@ -1,0 +1,18 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from kalman_interfaces/srv/SpoofGps.srv
+// generated code does not contain a copyright notice
+
+#include "geographic_msgs/msg/GeoPoint.idl"
+
+module kalman_interfaces {
+  module srv {
+    struct SpoofGps_Request {
+      geographic_msgs::msg::GeoPoint location;
+    };
+    @verbatim (language="comment", text=
+      "no response")
+    struct SpoofGps_Response {
+      uint8 structure_needs_at_least_one_member;
+    };
+  };
+};

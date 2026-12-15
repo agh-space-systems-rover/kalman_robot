@@ -1,0 +1,64 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from kalman_interfaces/msg/ArcRscpResponse.msg
+// generated code does not contain a copyright notice
+
+
+module kalman_interfaces {
+  module msg {
+    module ArcRscpResponse_Constants {
+      const int32 ACK = 0;
+      const int32 TASK_FINISHED = 1;
+      const int32 GPS_COORDINATE = 2;
+      const int32 DISTANCE = 3;
+      const int32 MESSAGE = 4;
+      const int32 ROVER_STATUS = 5;
+      @verbatim (language="comment", text=
+        "ROVER_STATUS" "\n"        "Rover state")
+      const int32 ROVER_STATE_DISARMED = 0;
+      const int32 ROVER_STATE_AUTONOMOUS = 1;
+      const int32 ROVER_STATE_MANUAL = 2;
+    };
+    struct ArcRscpResponse {
+      int32 type;
+
+      @verbatim (language="comment", text=
+        "ACK" "\n"
+        "empty" "\n"
+        "TASK_FINISHED" "\n"
+        "empty" "\n"
+        "GPS_COORDINATE")
+      double latitude;
+
+      double longitude;
+
+      float altitude;
+
+      @verbatim (language="comment", text=
+        "DISTANCE")
+      double distance;
+
+      @verbatim (language="comment", text=
+        "MESSAGE")
+      string message;
+
+      int32 rover_state;
+
+      @verbatim (language="comment", text=
+        "coordinate - reuse from GPS_COORDINATE")
+      double heading;
+
+      @verbatim (language="comment", text=
+        "battey state" "\n"
+        "in volts")
+      float voltage;
+
+      @verbatim (language="comment", text=
+        "in amperes")
+      float current;
+
+      @verbatim (language="comment", text=
+        "Value between 0.0 and 1.0")
+      float state_of_charge;
+    };
+  };
+};

@@ -1,0 +1,4 @@
+source;share/point_cloud_utils/local_setup.bash
+source;share/point_cloud_utils/local_setup.dsv
+source;share/point_cloud_utils/local_setup.sh
+source;share/point_cloud_utils/local_setup.zsh

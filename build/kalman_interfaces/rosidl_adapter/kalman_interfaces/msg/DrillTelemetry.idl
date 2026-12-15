@@ -1,0 +1,28 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from kalman_interfaces/msg/DrillTelemetry.msg
+// generated code does not contain a copyright notice
+
+
+module kalman_interfaces {
+  module msg {
+    struct DrillTelemetry {
+      float depth_mm;
+
+      float rack_current;
+
+      float drill_current;
+
+      uint8 flags;
+
+      boolean upper_limit_pressed;
+
+      boolean lower_limit_pressed;
+
+      boolean autonomy_active;
+
+      boolean based;
+
+      uint8 autonomy_state;
+    };
+  };
+};

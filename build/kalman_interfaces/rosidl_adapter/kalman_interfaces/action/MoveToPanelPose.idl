@@ -1,0 +1,25 @@
+// generated from rosidl_adapter/resource/action.idl.em
+// with input from kalman_interfaces/action/MoveToPanelPose.action
+// generated code does not contain a copyright notice
+
+#include "geometry_msgs/msg/Pose.idl"
+
+module kalman_interfaces {
+  module action {
+    @verbatim (language="comment", text=
+      "Target end-effector pose expressed in the panel frame.")
+    struct MoveToPanelPose_Goal {
+      geometry_msgs::msg::Pose target_pose;
+    };
+    @verbatim (language="comment", text=
+      "Result of mission (0 - fail, 1 - success)")
+    struct MoveToPanelPose_Result {
+      boolean result;
+    };
+    @verbatim (language="comment", text=
+      "Feedback")
+    struct MoveToPanelPose_Feedback {
+      string progress;
+    };
+  };
+};

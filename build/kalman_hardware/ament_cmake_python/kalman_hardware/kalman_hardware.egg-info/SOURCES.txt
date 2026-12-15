@@ -1,0 +1,7 @@
+setup.py
+kalman_hardware/__init__.py
+kalman_hardware/compass_calibration_node.py
+kalman_hardware.egg-info/PKG-INFO
+kalman_hardware.egg-info/SOURCES.txt
+kalman_hardware.egg-info/dependency_links.txt
+kalman_hardware.egg-info/top_level.txt

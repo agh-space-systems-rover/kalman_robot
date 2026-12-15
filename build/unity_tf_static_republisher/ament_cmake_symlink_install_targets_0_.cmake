@@ -1,0 +1,1 @@
+ament_cmake_symlink_install_targets("TARGET_FILES" "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/unity_tf_static_republisher/unity_tf_static_republisher" "TARGETS" "unity_tf_static_republisher" "DESTINATION" "lib/unity_tf_static_republisher")

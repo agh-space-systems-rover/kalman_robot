@@ -1,0 +1,4 @@
+source;share/kalman_arm_utils/local_setup.bash
+source;share/kalman_arm_utils/local_setup.dsv
+source;share/kalman_arm_utils/local_setup.sh
+source;share/kalman_arm_utils/local_setup.zsh

@@ -1,0 +1,3 @@
+
+string content
+bool success

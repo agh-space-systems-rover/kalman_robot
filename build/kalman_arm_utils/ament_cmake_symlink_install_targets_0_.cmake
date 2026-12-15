@@ -1,0 +1,1 @@
+ament_cmake_symlink_install_targets("TARGET_FILES" "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_arm_utils/arm_state_publisher" "TARGETS" "arm_state_publisher" "DESTINATION" "lib/kalman_arm_utils")

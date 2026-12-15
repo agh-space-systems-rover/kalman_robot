@@ -1,0 +1,1 @@
+rclcpp;rclcpp_components;cob_srvs;sensor_msgs;message_filters;pcl_ros;yaml-cpp;ros2launch;rclpy;vision_msgs;geometry_msgs;image_transport;python-plyfile-pip;python3-tk;python3-pil;point_cloud_utils;ament_lint_auto;ament_lint_common

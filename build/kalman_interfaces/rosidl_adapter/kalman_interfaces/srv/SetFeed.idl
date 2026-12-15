@@ -1,0 +1,31 @@
+// generated from rosidl_adapter/resource/srv.idl.em
+// with input from kalman_interfaces/srv/SetFeed.srv
+// generated code does not contain a copyright notice
+
+
+module kalman_interfaces {
+  module srv {
+    struct SetFeed_Request {
+      @verbatim (language="comment", text=
+        "1 or 2")
+      uint8 feed;
+
+      @verbatim (language="comment", text=
+        "1 to 8; 0 = unchanged")
+      uint8 camera;
+
+      @verbatim (language="comment", text=
+        "1 to 40; 0 = unchanged")
+      uint8 channel;
+
+      @verbatim (language="comment", text=
+        "1 to 4; 0 = unchanged")
+      uint8 power;
+    };
+    @verbatim (language="comment", text=
+      "no response")
+    struct SetFeed_Response {
+      uint8 structure_needs_at_least_one_member;
+    };
+  };
+};

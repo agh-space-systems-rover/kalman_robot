@@ -1,0 +1,1 @@
+rclcpp;rclcpp_components;sensor_msgs;nav_msgs;geometry_msgs;tf2_ros;tf2_geometry_msgs;libopencv-dev;ros2launch;robot_localization;compressed_image_transport;compressed_depth_image_transport;rtabmap_ros;rtabmap_odom;python3-jinja2;python3-numpy;point_cloud_utils;kalman_utils;ament_lint_auto;ament_lint_common

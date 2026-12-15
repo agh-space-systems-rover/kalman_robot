@@ -1,0 +1,1 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_slam/ament_cmake_python/kalman_slam/kalman_slam.egg-info/top_level.txt

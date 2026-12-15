@@ -1,0 +1,4 @@
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arch/lib/librecord_video_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arch/lib/libslam_serialization_node.so
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arch/share/kalman_arch/cmake/kalman_arch-targetsExport.cmake
+/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arch/share/kalman_arch/cmake/kalman_arch-targetsExport-noconfig.cmake

@@ -1,0 +1,1 @@
+ament_cmake_symlink_install_targets("TARGET_FILES" "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_master/rfid_driver" "TARGETS" "rfid_driver" "DESTINATION" "lib/kalman_master")
