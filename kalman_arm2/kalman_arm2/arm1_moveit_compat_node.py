@@ -5,7 +5,7 @@ from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from control_msgs.msg import JointJog
 from kalman_interfaces.msg import ArmValues, ArmCompressed
 from sensor_msgs.msg import JointState
-from std_msgs.msg import Int8, String, UInt16
+from std_msgs.msg import Int8, Int16MultiArray, String, UInt16
 import math
 import xml.etree.ElementTree as ET
 import numpy as np
@@ -52,7 +52,7 @@ class Arm1MoveitCompatNode(Node):
         self.last_target_vel_jaw = ArmValues()
         self.last_target_vel_jaw_time = self.get_clock().now()
         self.last_joint_state = JointState()
-        self.last_gripper_pos = UInt16()
+        self.last_gripper_pos_deg = 0.0
         self.joint_positions = {}
         self.joint_limits = {}
         self.joint_limits_ready = False
@@ -103,7 +103,7 @@ class Arm1MoveitCompatNode(Node):
             JointState, "old/arm_controllers/joint_states", self.joint_state_cb, 10
         )
         self.gripper_pos_sub = self.create_subscription(
-            UInt16, "old/gripper/position", self.gripper_pos_cb, 10
+            Int16MultiArray, "old/gripper/position_dual", self.gripper_pos_cb, 10
         )
         self.joint_pos_pub = self.create_publisher(ArmValues, "new/current_pos", 10)
 
@@ -232,7 +232,7 @@ class Arm1MoveitCompatNode(Node):
             < self.control_timeout
         ):
             jaw_position = (
-                float(self.gripper_pos_closed - self.last_gripper_pos.data)
+                float(self.gripper_pos_closed - self.last_gripper_pos_deg)
                 / (self.gripper_pos_closed - self.gripper_pos_open)
                 * 1.57
             )
@@ -264,7 +264,8 @@ class Arm1MoveitCompatNode(Node):
         self.pub_feedback()
 
     def gripper_pos_cb(self, msg):
-        self.last_gripper_pos = msg
+        if len(msg.data) >= 2:
+            self.last_gripper_pos_deg = (float(msg.data[0]) + float(msg.data[1])) / 2.0
         self.pub_feedback()
 
     def pub_feedback(self):
@@ -279,7 +280,7 @@ class Arm1MoveitCompatNode(Node):
             )
         # Calculate jaw position
         joint_msg.jaw = (
-            float(self.gripper_pos_closed - self.last_gripper_pos.data)
+            float(self.gripper_pos_closed - self.last_gripper_pos_deg)
             / (self.gripper_pos_closed - self.gripper_pos_open)
             * 1.57
         )

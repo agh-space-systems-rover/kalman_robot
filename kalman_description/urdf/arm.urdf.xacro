@@ -22,18 +22,13 @@
                 <material name="arm_mat" />
             </visual>
         </link>
-            <!-- <collision>
-                <geometry>
-                    <cylinder length="0.1" radius="0.1" />
-                </geometry>
-                <origin rpy="0 0 0" xyz="0 0 0" />
-            </collision> -->
+
         <joint name="skirt_joint" type="fixed">
             <parent link="${base_link}" />
             <child link="skirt_module" />
             <origin xyz="0.35 -0.333 0.15"/>
         </joint>
-`
+
         <joint name="arm_joint" type="fixed">
             <parent link="${base_link}" />
             <child link="arm_link" />
@@ -123,7 +118,7 @@
         <link name="arm_link_6">
             <visual>
                 <geometry>
-                    <mesh filename="package://kalman_description/stl/arm6.stl" />
+                    <mesh filename="package://kalman_description/stl/gripper_base.stl" />
                 </geometry>
                 <material name="arm_mat" />
             </visual>
@@ -136,27 +131,115 @@
             <limit effort="1000.0" lower="-3.40" upper="3.40" velocity="0.5" />
         </joint>
 
-        <link name="arm_link_jaw">
+        <!-- ______________gripper______________ -->
+        <link name="gripper_right_link1">
             <visual>
                 <geometry>
-                    <mesh filename="package://kalman_description/stl/arm7_jaw.stl" />
+                    <mesh filename="package://kalman_description/stl/link1.stl" />
                 </geometry>
                 <material name="arm_mat" />
             </visual>
         </link>
-        <joint name="arm_joint_jaw" type="revolute">
+        <joint name="gripper_right_joint" type="revolute">
             <parent link="arm_link_6" />
-            <child link="arm_link_jaw" />
-            <origin xyz="-0.016 0 0.086" />
-            <axis xyz="0 -1 0" />
-            <limit effort="1000.0" lower="-0.10" upper="1.57" velocity="0.5" />
+            <child link="gripper_right_link1" />
+            <origin xyz="0 -0.01925 0.10325" />
+            <axis xyz="1 0 0" />
+            <limit effort="1000.0" lower="0.0" upper="1.57" velocity="0.5" />
+        </joint>
+
+        <link name="gripper_right_link2">
+            <visual>
+                <geometry>
+                    <mesh filename="package://kalman_description/stl/link2.stl" />
+                </geometry>
+                <material name="arm_mat" />
+            </visual>
+        </link>
+        <joint name="gripper_right_link2_joint" type="revolute">
+            <parent link="arm_link_6" />
+            <child link="gripper_right_link2" />
+            <origin xyz="0 -0.043 0.088" />
+            <axis xyz="1 0 0" />
+            <limit effort="1000.0" lower="0.0" upper="1.57" velocity="0.5" />
+            <mimic joint="gripper_right_joint" multiplier="1" offset="0" />
+        </joint>
+
+        <link name="gripper_right_jaw">
+            <visual>
+                <geometry>
+                    <mesh filename="package://kalman_description/stl/jaw.stl" />
+                </geometry>
+                <material name="arm_mat" />
+            </visual>
+        </link>
+        <joint name="gripper_right_jaw_joint" type="revolute">
+            <parent link="gripper_right_link2" />
+            <child link="gripper_right_jaw" />
+            <origin xyz="0 0.0111 0.049" />
+            <axis xyz="-1 0 0" />
+            <limit effort="1000.0" lower="0.0" upper="1.57" velocity="0.5" />
+            <mimic joint="gripper_right_joint" multiplier="1" offset="0" />
+        </joint>
+
+        <link name="gripper_left_link1">
+            <visual>
+                <origin rpy="0 0 3.14159265" />
+                <geometry>
+                    <mesh filename="package://kalman_description/stl/link1.stl" />
+                </geometry>
+                <material name="arm_mat" />
+            </visual>
+        </link>
+        <joint name="gripper_left_joint" type="revolute">
+            <parent link="arm_link_6" />
+            <child link="gripper_left_link1" />
+            <origin xyz="0 0.01925 0.10325" />
+            <axis xyz="-1 0 0" />
+            <limit effort="1000.0" lower="0.0" upper="1.57" velocity="0.5" />
+        </joint>
+
+        <link name="gripper_left_link2">
+            <visual>
+                <origin rpy="0 0 3.14159265" />
+                <geometry>
+                    <mesh filename="package://kalman_description/stl/link2.stl" />
+                </geometry>
+                <material name="arm_mat" />
+            </visual>
+        </link>
+        <joint name="gripper_left_link2_joint" type="revolute">
+            <parent link="arm_link_6" />
+            <child link="gripper_left_link2" />
+            <origin xyz="0 0.043 0.088" />
+            <axis xyz="-1 0 0" />
+            <limit effort="1000.0" lower="0.0" upper="1.57" velocity="0.5" />
+            <mimic joint="gripper_left_joint" multiplier="1" offset="0" />
+        </joint>
+
+        <link name="gripper_left_jaw">
+            <visual>
+                <origin rpy="0 0 3.14159265" />
+                <geometry>
+                    <mesh filename="package://kalman_description/stl/jaw.stl" />
+                </geometry>
+                <material name="arm_mat" />
+            </visual>
+        </link>
+        <joint name="gripper_left_jaw_joint" type="revolute">
+            <parent link="gripper_left_link2" />
+            <child link="gripper_left_jaw" />
+            <origin xyz="0 -0.0111 0.049" />
+            <axis xyz="1 0 0" />
+            <limit effort="1000.0" lower="0.0" upper="1.57" velocity="0.5" />
+            <mimic joint="gripper_left_joint" multiplier="1" offset="0" />
         </joint>
 
         <link name="arm_link_end" />
         <joint name="arm_joint_end" type="fixed">
             <parent link="arm_link_6" />
             <child link="arm_link_end" />
-            <origin xyz="0.016 0 0.101" rpy="0 -1.57 0" />
+            <origin xyz="0 0 0.190" rpy="0 -1.57 0" />
         </joint>
     </xacro:macro>
 </robot>

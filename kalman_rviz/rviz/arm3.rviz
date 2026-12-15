@@ -108,6 +108,36 @@ Visualization Manager:
           Alpha: 1
           Show Axes: false
           Show Trail: false
+        gripper_left_jaw:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: false
+        gripper_left_link1:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: false
+        gripper_left_link2:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: false
+        gripper_right_jaw:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: false
+        gripper_right_link1:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: false
+        gripper_right_link2:
+          Alpha: 1
+          Show Axes: false
+          Show Trail: false
+          Value: false
         arm_link_jaw:
           Alpha: 1
           Show Axes: false
@@ -204,7 +234,19 @@ Visualization Manager:
         arm_link_6:
           Value: true
         arm_link_end:
-          Value: true
+          Value: false
+        gripper_left_jaw:
+          Value: false
+        gripper_left_link1:
+          Value: false
+        gripper_left_link2:
+          Value: false
+        gripper_right_jaw:
+          Value: false
+        gripper_right_link1:
+          Value: false
+        gripper_right_link2:
+          Value: false
         arm_link_jaw:
           Value: true
         base_footprint:
