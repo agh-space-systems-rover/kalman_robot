@@ -4,6 +4,8 @@
 #include "arm_config.hpp"
 #include "can_types.hpp"
 #include <cstdint>
+#include <chrono>
+#include <array>
 #define ABS_F(x) (x >= 0 ? (x) : ((x) * (-1.0f)))
 
 namespace CAN_vars {
@@ -13,6 +15,7 @@ namespace CAN_vars {
  * 0 to 5.
  */
 extern jointStatus_t joints[6];
+extern std::array<std::chrono::steady_clock::time_point, 6> last_joint_status_time;
 
 /**
  * @brief armConfig_t representing the configuration of the arm.

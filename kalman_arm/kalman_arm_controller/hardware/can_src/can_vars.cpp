@@ -3,6 +3,7 @@
 
 namespace CAN_vars {
 jointStatus_t joints[6] = {};
+std::array<std::chrono::steady_clock::time_point, 6> last_joint_status_time{};
 
 armConfig_t arm_config = {};
 

@@ -8,6 +8,8 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <atomic>
+#include <chrono>
 
 #include "can_libs/can_types.hpp"
 
@@ -41,7 +43,14 @@ public:
 
 	~ArmSystem() override;
 
+	CallbackReturn on_activate(const rclcpp_lifecycle::State &previous_state) override;
+	CallbackReturn on_deactivate(const rclcpp_lifecycle::State &previous_state) override;
 protected:
+	void zero_commands();
+
+	bool                     was_online_{false};
+	std::vector<double>      last_vel_cmd_;
+	std::chrono::steady_clock::time_point last_vel_change_time_{};
 	/// The size of this vector is (standard_interfaces_.size() x nr_joints)
 	std::vector<double> joint_position_command_;
 	std::vector<double> joint_velocities_command_;
@@ -58,7 +67,7 @@ protected:
 
 	std::future<void> node_future_;
 
-	ControlType current_control_type = ControlType::posvel;
+	std::atomic<ControlType> current_control_type{ControlType::posvel};
 
 	std::unordered_map<std::string, std::vector<std::string>> joint_interfaces =
 	    {{"position", {}}, {"velocity", {}}};

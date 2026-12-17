@@ -48,8 +48,11 @@ int handle_joint_fast_status(uint32_t identifier, uint8_t *data, uint8_t len) {
 		return 1;
 	}
 
-	std::memcpy(&CAN_vars::joints[joint_id - 1].fastStatus, data, sizeof(jointMotorFastStatus_t));
+	std::memcpy(&CAN_vars::joints[joint_id - 1].fastStatus, data,
+	            sizeof(jointMotorFastStatus_t));
 	CAN_vars::received_joint_status[joint_id - 1] = true;
+	CAN_vars::last_joint_status_time[joint_id - 1] =
+	    std::chrono::steady_clock::now();
 	return 0;
 }
 

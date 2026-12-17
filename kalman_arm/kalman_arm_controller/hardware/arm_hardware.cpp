@@ -7,14 +7,23 @@
 #include <math.h>
 #include <rclcpp/logging.hpp>
 #include <string>
+#include <algorithm>
+#include <chrono>
 
 const double      MAX_POS_DIFF       = 0.1;
 const std::string CAN_INTERFACE      = "can0";
 const std::string CONTROL_TYPE_TOPIC = "/change_control_type";
 
+constexpr auto STATUS_TIMEOUT  = std::chrono::milliseconds(300);
+constexpr auto VEL_CMD_TIMEOUT = std::chrono::milliseconds(250);
+constexpr double VEL_EPS       = 1e-5;
+
+
 namespace kalman_arm_controller {
 CallbackReturn
 ArmSystem::on_init(const hardware_interface::HardwareInfo &info) {
+	last_vel_cmd_.assign(6, 0.0);
+	last_vel_change_time_ = std::chrono::steady_clock::now();
 	if (hardware_interface::SystemInterface::on_init(info) !=
 	    CallbackReturn::SUCCESS) {
 		return CallbackReturn::ERROR;
@@ -41,10 +50,10 @@ ArmSystem::on_init(const hardware_interface::HardwareInfo &info) {
 	    CONTROL_TYPE_TOPIC, 10, [&](std_msgs::msg::UInt8::SharedPtr msg) {
 		    switch (msg->data) {
 		    case 0:
-			    current_control_type = ControlType::position;
+			    current_control_type.store(ControlType::position);
 			    break;
 		    case 1:
-			    current_control_type = ControlType::posvel;
+			    current_control_type.store(ControlType::posvel);
 			    break;
 		    }
 	    }
@@ -126,83 +135,129 @@ return_type ArmSystem::write(const rclcpp::Time &, const rclcpp::Duration &) {
 
 return_type ArmSystem::read_joint_states() {
 	std::lock_guard<std::mutex> lock(CAN_driver::arm_driver.m_read);
-	already_read_ = true;
+	const auto now = std::chrono::steady_clock::now();
+
+	bool all_fresh = true;
 	for (int i = 0; i < 6; i++) {
+		const bool fresh = CAN_vars::received_joint_status[i] &&
+		                   (now - CAN_vars::last_joint_status_time[i]) <= STATUS_TIMEOUT;
+		if (!fresh) {
+			CAN_vars::received_joint_status[i] = false;
+			all_fresh = false;
+		}
 		joint_position_[i] =
 		    CAN_vars::joints[i].moveStatus.position_deg * M_PI / 180.0f;
 		joint_velocities_[i] =
 		    CAN_vars::joints[i].moveStatus.velocity_deg_s * M_PI / 180.0f;
-
-		if (!CAN_vars::received_joint_status[i]) {
-			already_read_ = false;
-		}
 	}
 
 	// Flip joint 1 (base)
 	joint_position_[0]   = -joint_position_[0];
 	joint_velocities_[0] = -joint_velocities_[0];
 
+	if (!all_fresh) {
+		if (was_online_) {
+			RCLCPP_WARN(node_->get_logger(),
+			            "Arm CAN status lost; clearing commands");
+		}
+		zero_commands();
+		was_online_ = false;
+	} else if (!was_online_) {
+		// Pierwszy komplet świeżych ramek po starcie / powrocie zasilania
+		zero_commands();
+		was_online_ = true;
+		RCLCPP_INFO(node_->get_logger(),
+		            "Arm CAN status restored; commands re-seeded");
+	}
+
+	already_read_ = all_fresh;
 	return return_type::OK;
 }
 
 return_type ArmSystem::write_joint_commands() {
-	// Do not write if previous write is still in progress
 	if (writer.valid() &&
 	    writer.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
-		// RCLCPP_WARN(rclcpp::get_logger("my_logger"), "Previous write still in
-		// progress");
-	} else {
-		{
-			bool pos_too_far = false;
-			for (int i = 0; i < 6; i++) {
-				if (abs(joint_position_command_[i] - joint_position_[i]) >
-				    MAX_POS_DIFF) {
-					pos_too_far = true;
-					break;
-				}
-			}
+		return return_type::OK;
+	}
 
-			if (current_control_type == ControlType::posvel ||
-			    (current_control_type == ControlType::position &&
-			     !pos_too_far && already_read_)) {
-				std::lock_guard<std::mutex> lock(
-				    CAN_driver::arm_driver.m_write
-				);
-				for (int i = 0; i < 4; i++) {
-					CAN_vars::joints[i].moveSetpoint.position_deg =
-					    joint_position_command_[i] * 180.0f / M_PI;
-					CAN_vars::joints[i].moveSetpoint.velocity_deg_s =
-					    joint_velocities_command_[i] * 180.0f / M_PI;
-					CAN_vars::joints[i].moveSetpoint.torque_Nm = 0x02fa;
-					CAN_vars::joints[i].moveSetpoint.acceleration_deg_ss =
-					    0xffff;
-				}
-				for (int i = 4; i < 6; i++) {
-					CAN_vars::joints[i].moveSetpointDiff.position_deg =
-					    joint_position_command_[i] * 180.0f / M_PI;
-					CAN_vars::joints[i].moveSetpointDiff.velocity_deg_s =
-					    joint_velocities_command_[i] * 180.0f / M_PI;
-					CAN_vars::joints[i].moveSetpointDiff.torque_Nm = 0x02fa;
-					CAN_vars::joints[i].moveSetpointDiff.acceleration_deg_ss =
-					    0xffff;
-				}
+	// Nie wysyłaj nic, jeśli stawy są offline
+	if (!already_read_) {
+		return return_type::OK;
+	}
 
-				// Flip joint 1 (base)
-				float temp_pos = CAN_vars::joints[0].moveSetpoint.position_deg;
-				float temp_vel =
-				    CAN_vars::joints[0].moveSetpoint.velocity_deg_s;
-				CAN_vars::joints[0].moveSetpoint.position_deg   = -temp_pos;
-				CAN_vars::joints[0].moveSetpoint.velocity_deg_s = -temp_vel;
+	const auto now = std::chrono::steady_clock::now();
+	bool vel_changed = false;
+	for (int i = 0; i < 6; i++) {
+		if (std::abs(joint_velocities_command_[i] - last_vel_cmd_[i]) > VEL_EPS) {
+			vel_changed = true;
+			last_vel_cmd_[i] = joint_velocities_command_[i];
+		}
+	}
+	if (vel_changed) {
+		last_vel_change_time_ = now;
+	}
 
-				// Run write in a separate thread
-				writer = std::async(std::launch::async, [&] {
-					CAN_driver::arm_write(current_control_type);
-				});
-			}
+	const bool vel_timed_out = (now - last_vel_change_time_) > VEL_CMD_TIMEOUT;
+	const ControlType mode = current_control_type.load();
+
+	bool pos_too_far = false;
+	for (int i = 0; i < 6; i++) {
+		if (std::abs(joint_position_command_[i] - joint_position_[i]) > MAX_POS_DIFF) {
+			pos_too_far = true;
+			break;
 		}
 	}
 
+	if (mode == ControlType::posvel ||
+	    (mode == ControlType::position && !pos_too_far)) {
+		std::lock_guard<std::mutex> lock(CAN_driver::arm_driver.m_write);
+		for (int i = 0; i < 4; i++) {
+			const double vel = vel_timed_out ? 0.0 : joint_velocities_command_[i];
+			CAN_vars::joints[i].moveSetpoint.position_deg =
+			    joint_position_command_[i] * 180.0f / M_PI;
+			CAN_vars::joints[i].moveSetpoint.velocity_deg_s = vel * 180.0f / M_PI;
+			CAN_vars::joints[i].moveSetpoint.torque_Nm = 0x02fa;
+			CAN_vars::joints[i].moveSetpoint.acceleration_deg_ss = 0xffff;
+		}
+		for (int i = 4; i < 6; i++) {
+			const double vel = vel_timed_out ? 0.0 : joint_velocities_command_[i];
+			CAN_vars::joints[i].moveSetpointDiff.position_deg =
+			    joint_position_command_[i] * 180.0f / M_PI;
+			CAN_vars::joints[i].moveSetpointDiff.velocity_deg_s = vel * 180.0f / M_PI;
+			CAN_vars::joints[i].moveSetpointDiff.torque_Nm = 0x02fa;
+			CAN_vars::joints[i].moveSetpointDiff.acceleration_deg_ss = 0xffff;
+		}
+
+		// Flip joint 1 (base)
+		CAN_vars::joints[0].moveSetpoint.position_deg =
+		    -CAN_vars::joints[0].moveSetpoint.position_deg;
+		CAN_vars::joints[0].moveSetpoint.velocity_deg_s =
+		    -CAN_vars::joints[0].moveSetpoint.velocity_deg_s;
+
+		writer = std::async(std::launch::async, [mode] {
+			CAN_driver::arm_write(mode);
+		});
+	}
+
 	return return_type::OK;
+}
+
+void ArmSystem::zero_commands() {
+	std::fill(joint_velocities_command_.begin(), joint_velocities_command_.end(), 0.0);
+	std::fill(last_vel_cmd_.begin(), last_vel_cmd_.end(), 0.0);
+	joint_position_command_ = joint_position_;
+	last_vel_change_time_   = std::chrono::steady_clock::now();
+}
+
+CallbackReturn ArmSystem::on_activate(const rclcpp_lifecycle::State &) {
+	zero_commands();
+	was_online_ = false;
+	return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn ArmSystem::on_deactivate(const rclcpp_lifecycle::State &) {
+	zero_commands();
+	return CallbackReturn::SUCCESS;
 }
 
 ArmSystem::~ArmSystem() {
