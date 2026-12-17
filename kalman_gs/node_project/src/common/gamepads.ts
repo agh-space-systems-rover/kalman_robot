@@ -1,4 +1,4 @@
-import { GamepadInput, readGamepad, calibrateGamepad, clearGamepadCalibration, recalibrateGamepad, getGamepadCalibration } from './gamepad-compat';
+import { GamepadInput, readGamepad } from './gamepad-compat';
 
 type GamepadMode = 'none' | 'wheels' | 'arm' | 'drill';
 const gamepadModes: GamepadMode[] = ['none', 'wheels', 'arm', 'drill'];
@@ -30,8 +30,6 @@ const connectGamepads = () => {
       if (entry) entry.pad = pad;
     }
 
-    calibrateGamepad(pad);
-
     // Get entry
     // Then handle gamepad actions
     const entry = gamepads.get(pad.id)!;
@@ -55,7 +53,6 @@ const connectGamepads = () => {
   // Remove disconnected gamepads.
   for (const id of gamepads.keys()) {
     if (!connectedGamepads.some((pad) => pad.id === id)) {
-      clearGamepadCalibration(id);
       gamepads.delete(id);
       oldModeButtonState.delete(id);
     }
@@ -70,7 +67,6 @@ setInterval(connectGamepads, 100);
 function setGamepadMode(pad: Gamepad, mode: GamepadMode) {
   const entry = gamepads.get(pad.id);
   if (entry) entry.mode = mode;
-  recalibrateGamepad(pad);
   window.dispatchEvent(new CustomEvent('gamepads-connect'));
 }
 
@@ -87,8 +83,4 @@ function readGamepads(input: GamepadInput, padMode: GamepadMode): number {
   return value / Math.max(numPads, 1);
 }
 
-function getCalibrationStatus(padId: string) {
-  return getGamepadCalibration(padId);
-}
-
-export { gamepads, GamepadMode, setGamepadMode, readGamepads, getCalibrationStatus };
+export { gamepads, GamepadMode, setGamepadMode, readGamepads };
