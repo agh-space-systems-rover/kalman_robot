@@ -48,9 +48,9 @@ class Arm1MoveitCompatNode(Node):
 
         # State variables
         self.last_target_vel_joints = ArmValues()
-        self.last_target_vel_joints_time = self.get_clock().now()
+        self.last_target_vel_joints_time = None
         self.last_target_vel_jaw = ArmValues()
-        self.last_target_vel_jaw_time = self.get_clock().now()
+        self.last_target_vel_jaw_time = None
         self.last_joint_state = JointState()
         self.last_gripper_pos_deg = 0.0
         self.joint_positions = {}
@@ -83,7 +83,9 @@ class Arm1MoveitCompatNode(Node):
             robot_description_qos,
         )
         self.joint_jog_pub = self.create_publisher(
-            JointJog, "old/servo_node/delta_joint_cmds", 10
+            JointJog,
+            "old/servo_node/delta_joint_cmds",
+            QoSProfile(depth=10, reliability=ReliabilityPolicy.RELIABLE),
         )
         self.gripper_cmd_incr_pub = self.create_publisher(
             Int8, "old/gripper/command_incremental", 10
@@ -123,10 +125,11 @@ class Arm1MoveitCompatNode(Node):
         self.gripper_cmd_abs_pub.publish(gripper_msg)
 
     def target_vel_cb(self, msg):
+        now = self.get_clock().now()
         self.last_target_vel_joints = msg
-        self.last_target_vel_joints_time = self.get_clock().now()
+        self.last_target_vel_joints_time = now
         self.last_target_vel_jaw = msg
-        self.last_target_vel_jaw_time = self.get_clock().now()
+        self.last_target_vel_jaw_time = now
 
     def target_vel_joints_cb(self, msg):
         self.last_target_vel_joints = msg
@@ -181,15 +184,27 @@ class Arm1MoveitCompatNode(Node):
             return min(velocity, (upper - position) * self.control_rate)
         return 0.0
 
+    def target_is_fresh(self, now, received_at):
+        if received_at is None:
+            return False
+        age = (now - received_at).nanoseconds / 1e9
+        return 0.0 <= age < self.control_timeout
+
     def control_timer_cb(self):
         now = self.get_clock().now()
 
-        # Check if we should be commanding joints or gripper
+        # Expired or future-dated commands must not revive after a clock jump.
+        joints_fresh = self.target_is_fresh(now, self.last_target_vel_joints_time)
+        jaw_fresh = self.target_is_fresh(now, self.last_target_vel_jaw_time)
+        if not joints_fresh:
+            self.last_target_vel_joints_time = None
+        if not jaw_fresh:
+            self.last_target_vel_jaw_time = None
+
         joints_active = (
             self.joint_limits_ready
             and len(self.joint_positions) == 6
-            and (now - self.last_target_vel_joints_time).nanoseconds / 1e9
-            < self.control_timeout
+            and joints_fresh
         )
 
         # Send joy_compressed message to trigger servo mode when commands start
@@ -199,10 +214,10 @@ class Arm1MoveitCompatNode(Node):
             joy_msg.joints_data = []
             self.joy_compressed_pub.publish(joy_msg)
 
-        self.was_commanding = joints_active
-
-        # 6-DoF
-        if joints_active:
+        # Send one explicit stop on relinquishing control, including when
+        # feedback or limits disappear. Do not keep publishing on this shared
+        # Servo topic after relinquishing control to another producer.
+        if joints_active or self.was_commanding:
             jog_msg = JointJog()
             jog_msg.header.stamp = now.to_msg()
             jog_msg.joint_names = [
@@ -213,24 +228,24 @@ class Arm1MoveitCompatNode(Node):
                 "arm_joint_5",
                 "arm_joint_6",
             ]
-            jog_msg.velocities = [
-                self.limit_velocity(
-                    name,
-                    self.joint_positions[name],
-                    float(velocity),
-                )
-                for name, velocity in zip(
-                    jog_msg.joint_names, self.last_target_vel_joints.joints
-                )
-            ]
+            if joints_active:
+                jog_msg.velocities = [
+                    self.limit_velocity(
+                        name,
+                        self.joint_positions[name],
+                        float(velocity),
+                    )
+                    for name, velocity in zip(
+                        jog_msg.joint_names, self.last_target_vel_joints.joints
+                    )
+                ]
+            else:
+                jog_msg.velocities = [0.0] * 6
             self.joint_jog_pub.publish(jog_msg)
+        self.was_commanding = joints_active
 
         # Gripper control
-        if (
-            self.joint_limits_ready
-            and (now - self.last_target_vel_jaw_time).nanoseconds / 1e9
-            < self.control_timeout
-        ):
+        if self.joint_limits_ready and jaw_fresh:
             jaw_position = (
                 float(self.gripper_pos_closed - self.last_gripper_pos_deg)
                 / (self.gripper_pos_closed - self.gripper_pos_open)

@@ -9,9 +9,6 @@
 #include <mutex>
 #include <poll.h>
 
-#define BUFFER_SIZE 1024
-#define TIMEOUT_MS  1 // 5 seconds
-
 CAN_driver::DriverVars_t CAN_driver::arm_driver = {};
 
 /**
@@ -79,10 +76,10 @@ int CAN_driver::startArmRead() {
 }
 
 int CAN_driver::armRead() {
-	char buffer[BUFFER_SIZE];
 	while (arm_driver.should_run) {
+		struct canfd_frame frame = {};
 		ssize_t num_bytes =
-		    recv(arm_driver.sock, buffer, BUFFER_SIZE, MSG_DONTWAIT);
+		    recv(arm_driver.sock, &frame, sizeof(frame), MSG_DONTWAIT | MSG_TRUNC);
 
 		if (num_bytes < 0) {
 			if (errno == EAGAIN || errno == EWOULDBLOCK) {
@@ -99,16 +96,19 @@ int CAN_driver::armRead() {
 			}
 		}
 
-		buffer[num_bytes] = '\0'; // Null-terminate the received data
-		struct canfd_frame frame;
-
-		frame = *((struct canfd_frame *)buffer);
+		// SocketCAN delivers either a complete classical or a complete FD frame.
+		// MSG_TRUNC also exposes oversized datagrams instead of accepting a prefix.
+		if ((num_bytes != CAN_MTU && num_bytes != CANFD_MTU) ||
+		    (num_bytes == CAN_MTU && frame.len > CAN_MAX_DLEN) ||
+		    frame.len > CANFD_MAX_DLEN) {
+			continue;
+		}
 
 		// We don't need to lock the recv invocation
 		std::lock_guard<std::mutex> lock(arm_driver.m_read); // Yay for RAII
-		handle_frame(frame, &CAN_handlers::HANDLES);
-
-		CAN_vars::update_joint_status();
+		if (handle_frame(frame, &CAN_handlers::HANDLES) == 0) {
+			CAN_vars::update_joint_status();
+		}
 	}
 	return 0;
 }
@@ -125,13 +125,23 @@ int CAN_driver::handle_frame(
     canfd_frame                                         frame,
     const std::unordered_map<uint8_t, canCmdHandler_t> *handles
 ) {
-	// Decode the frame
-	uint8_t joint_id = frame.can_id >> 7;
-	uint8_t command  = frame.can_id - (joint_id << 7);
+	// This protocol uses only standard data frames with joint IDs 1 through 6.
+	if (!handles || (frame.can_id & ~CAN_SFF_MASK) != 0 ||
+	    frame.len > CANFD_MAX_DLEN) {
+		return 1;
+	}
+	const auto joint_id = frame.can_id >> 7;
+	const auto command = static_cast<uint8_t>(frame.can_id & 0x7f);
+	if (joint_id < 1 || joint_id > 6) {
+		return 1;
+	}
 	try {
-		if (handles->find(command) != handles->end()) {
-			(*handles).at(command).func(frame.can_id, frame.data, frame.len);
+		const auto handler = handles->find(command);
+		if (handler == handles->end() || !handler->second.func ||
+		    frame.len != handler->second.len) {
+			return 1;
 		}
+		return handler->second.func(frame.can_id, frame.data, frame.len);
 	} catch (const std::exception &e) {
 		RCLCPP_INFO(
 		    rclcpp::get_logger("my_logger"),

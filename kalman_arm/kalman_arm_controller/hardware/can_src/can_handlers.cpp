@@ -1,6 +1,8 @@
 #include "kalman_arm_controller/can_libs/can_handlers.hpp"
 #include "kalman_arm_controller/can_libs/can_messages.hpp"
 #include "kalman_arm_controller/can_libs/can_vars.hpp"
+#include <cstring>
+#include <linux/can.h>
 
 #define UNUSED(x) (void)(x)
 
@@ -21,17 +23,15 @@ const std::unordered_map<uint8_t, canCmdHandler_t> HANDLES = {
  * Updates the global joint status.
  */
 int handle_joint_status(uint32_t identifier, uint8_t *data, uint8_t len) {
-	UNUSED(len);
-
-	uint8_t joint_id = identifier >> 7;
-	// uint8_t command = identifier - (joint_id << 7);
-
-	joint_id--;
-
-	const jointMotorStatus_t *status = (jointMotorStatus_t *)data;
+	const auto joint_id = identifier >> 7;
+	if ((identifier & ~CAN_SFF_MASK) != 0 || joint_id < 1 || joint_id > 6 ||
+	    (identifier & 0x7f) != CMD_JOINT_STATUS || !data ||
+	    len != sizeof(jointMotorStatus_t)) {
+		return 1;
+	}
 
 	// Update the joint status
-	CAN_vars::joints[joint_id].status = *status;
+	std::memcpy(&CAN_vars::joints[joint_id - 1].status, data, sizeof(jointMotorStatus_t));
 	return 0;
 }
 
@@ -41,25 +41,24 @@ int handle_joint_status(uint32_t identifier, uint8_t *data, uint8_t len) {
  * Updates the global joint fast status.
  */
 int handle_joint_fast_status(uint32_t identifier, uint8_t *data, uint8_t len) {
-	UNUSED(len);
+	const auto joint_id = identifier >> 7;
+	if ((identifier & ~CAN_SFF_MASK) != 0 || joint_id < 1 || joint_id > 6 ||
+	    (identifier & 0x7f) != CMD_JOINT_FAST_STATUS || !data ||
+	    len != sizeof(jointMotorFastStatus_t)) {
+		return 1;
+	}
 
-	uint8_t joint_id = identifier >> 7;
-	// uint8_t command = identifier - (joint_id << 7);
-
-	joint_id--;
-
-	const jointMotorFastStatus_t *status = (jointMotorFastStatus_t *)data;
-
-	CAN_vars::joints[joint_id].fastStatus     = *status;
-	CAN_vars::received_joint_status[joint_id] = true;
+	std::memcpy(&CAN_vars::joints[joint_id - 1].fastStatus, data, sizeof(jointMotorFastStatus_t));
+	CAN_vars::received_joint_status[joint_id - 1] = true;
 	return 0;
 }
 
 int handle_gripper_status(uint32_t identifier, uint8_t *data, uint8_t len) {
 	UNUSED(identifier);
-	UNUSED(len);
-
-	CAN_vars::gripper_position = *((uint16_t *)data);
+	if (!data || len != sizeof(CAN_vars::gripper_position)) {
+		return 1;
+	}
+	std::memcpy(&CAN_vars::gripper_position, data, sizeof(CAN_vars::gripper_position));
 	return 0;
 }
 

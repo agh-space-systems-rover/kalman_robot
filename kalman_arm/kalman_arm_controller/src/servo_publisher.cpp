@@ -1,4 +1,6 @@
 #include <chrono>
+#include <algorithm>
+#include <bit>
 #include <control_msgs/msg/joint_jog.hpp>
 #include <geometry_msgs/msg/twist_stamped.hpp>
 #include <moveit_msgs/msg/planning_scene.hpp>
@@ -104,6 +106,15 @@ public:
 	~MasterToServo() override {}
 
 	void joyCB(kalman_interfaces::msg::ArmCompressed::ConstSharedPtr msg) {
+		// Validate the whole command before aborting other control or publishing.
+		if ((msg->joints_mask & 0xc0) != 0 ||
+		    msg->joints_data.size() != std::popcount(static_cast<unsigned>(msg->joints_mask)) ||
+		    std::any_of(msg->joints_data.begin(), msg->joints_data.end(),
+		                [](uint8_t value) { return value > 200; })) {
+			RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000,
+			                     "Ignoring malformed compressed joint command");
+			return;
+		}
 		control_type_pub_->publish(std_msgs::msg::UInt8().set__data(1));
 		trajectory_abort_pub_->publish(
 		    std::make_unique<example_interfaces::msg::Empty>()
@@ -146,6 +157,13 @@ public:
 
 	void
 	spacemouseCB(kalman_interfaces::msg::MasterMessage::ConstSharedPtr msg) {
+		if (msg->data.size() != 6 ||
+		    std::any_of(msg->data.begin(), msg->data.end(),
+		                [](uint8_t value) { return value > 200; })) {
+			RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 5000,
+			                     "Ignoring malformed spacemouse command");
+			return;
+		}
 		control_type_pub_->publish(std_msgs::msg::UInt8().set__data(1));
 		trajectory_abort_pub_->publish(
 		    std::make_unique<example_interfaces::msg::Empty>()
