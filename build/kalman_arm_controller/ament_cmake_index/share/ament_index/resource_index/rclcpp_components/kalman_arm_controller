@@ -1,3 +1,0 @@
-arm_master::MasterToServo;lib/libservo_publisher.so
-kalman_arm::ExtraCanNode;lib/libextra_can.so
-configurable_can_bridge::CANBridge;lib/libcan_bridge.so

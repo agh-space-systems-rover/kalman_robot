@@ -1,4 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/bio_ik/lib/libbio_ik.so
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/bio_ik/lib/libbio_ik_plugin.so
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/bio_ik/share/bio_ik/cmake/export_bio_ikExport.cmake
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/bio_ik/share/bio_ik/cmake/export_bio_ikExport-release.cmake

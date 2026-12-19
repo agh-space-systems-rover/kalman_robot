@@ -1,3 +1,0 @@
-source;share/kalman_gs/environment/ament_prefix_path.sh
-source;share/kalman_gs/environment/path.sh
-source;share/kalman_gs/environment/pythonpath.sh

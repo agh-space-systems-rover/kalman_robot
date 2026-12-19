@@ -1,2 +1,0 @@
-/usr/bin/ar qc libkalman_arc_cobs.a CMakeFiles/kalman_arc_cobs.dir/src/cobs.cpp.o
-/usr/bin/ranlib libkalman_arc_cobs.a

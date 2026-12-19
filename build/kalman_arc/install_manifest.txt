@@ -1,2 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arc/lib/libpeak_finder_node.so
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arc/bin/peak_finder

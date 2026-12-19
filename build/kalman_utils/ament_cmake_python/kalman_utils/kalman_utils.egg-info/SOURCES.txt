@@ -1,7 +1,0 @@
-setup.py
-kalman_utils/__init__.py
-kalman_utils/launch.py
-kalman_utils.egg-info/PKG-INFO
-kalman_utils.egg-info/SOURCES.txt
-kalman_utils.egg-info/dependency_links.txt
-kalman_utils.egg-info/top_level.txt

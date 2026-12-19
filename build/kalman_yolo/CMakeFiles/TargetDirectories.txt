@@ -1,9 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_yolo/CMakeFiles/uninstall.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_yolo/CMakeFiles/kalman_yolo_uninstall.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_yolo/CMakeFiles/test.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_yolo/CMakeFiles/edit_cache.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_yolo/CMakeFiles/rebuild_cache.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_yolo/CMakeFiles/list_install_components.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_yolo/CMakeFiles/install.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_yolo/CMakeFiles/install/local.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_yolo/CMakeFiles/install/strip.dir

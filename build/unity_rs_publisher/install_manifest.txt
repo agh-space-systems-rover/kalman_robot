@@ -1,3 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/unity_rs_publisher/lib/libunity_rs_publisher_node.so
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/unity_rs_publisher/share/unity_rs_publisher/cmake/unity_rs_publisher-targetsExport.cmake
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/unity_rs_publisher/share/unity_rs_publisher/cmake/unity_rs_publisher-targetsExport-noconfig.cmake

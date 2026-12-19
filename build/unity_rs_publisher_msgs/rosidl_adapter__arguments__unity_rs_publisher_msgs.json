@@ -1,6 +1,0 @@
-{
-  "package_name": "unity_rs_publisher_msgs",
-  "non_idl_tuples": [
-    "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/vendor/unity_sim/unity_rs_publisher_msgs:msg/CameraMetadata.msg"
-  ]
-}

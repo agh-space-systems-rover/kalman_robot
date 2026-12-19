@@ -1,8 +1,0 @@
-setup.py
-kalman_nav2/__init__.py
-kalman_nav2/geo_path_converter_node.py
-kalman_nav2/path_follower_node.py
-kalman_nav2.egg-info/PKG-INFO
-kalman_nav2.egg-info/SOURCES.txt
-kalman_nav2.egg-info/dependency_links.txt
-kalman_nav2.egg-info/top_level.txt

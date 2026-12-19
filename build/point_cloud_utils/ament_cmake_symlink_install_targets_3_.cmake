@@ -1,1 +1,0 @@
-ament_cmake_symlink_install_targets("TARGET_FILES" "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/point_cloud_utils/rgbd_cloud" "TARGETS" "rgbd_cloud" "DESTINATION" "lib/point_cloud_utils")

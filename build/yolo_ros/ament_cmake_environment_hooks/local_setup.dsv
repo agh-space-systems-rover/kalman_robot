@@ -1,3 +1,0 @@
-source;share/yolo_ros/environment/ament_prefix_path.sh
-source;share/yolo_ros/environment/path.sh
-source;share/yolo_ros/environment/pythonpath.sh

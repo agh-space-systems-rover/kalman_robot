@@ -1,6 +1,0 @@
-point_cloud_utils::CloudSync;lib/libcloud_sync_node.so
-point_cloud_utils::ObstacleDetection;lib/libobstacle_detection_node.so
-point_cloud_utils::RadiusOutlierRemoval;lib/libradius_outlier_removal_node.so
-point_cloud_utils::RgbdCloud;lib/librgbd_cloud_node.so
-point_cloud_utils::StatisticalOutlierRemoval;lib/libstatistical_outlier_removal_node.so
-point_cloud_utils::VoxelGrid;lib/libvoxel_grid_node.so

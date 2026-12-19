@@ -1,1 +1,0 @@
-ament_cmake_symlink_install_targets("TARGET_FILES" "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/compressed_depth_image_transport/libcompressed_depth_image_transport.so" "TARGETS" "compressed_depth_image_transport" "ARCHIVE_DESTINATION" "lib" "LIBRARY_DESTINATION" "lib" "RUNTIME_DESTINATION" "bin")

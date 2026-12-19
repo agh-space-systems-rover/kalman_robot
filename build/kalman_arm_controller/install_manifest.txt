@@ -1,6 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm_controller/lib/libkalman_arm_controller.so
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm_controller/lib/libservo_publisher.so
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm_controller/lib/libextra_can.so
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm_controller/lib/libcan_bridge.so
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm_controller/share/kalman_arm_controller/cmake/export_kalman_arm_controllerExport.cmake
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_arm_controller/share/kalman_arm_controller/cmake/export_kalman_arm_controllerExport-noconfig.cmake

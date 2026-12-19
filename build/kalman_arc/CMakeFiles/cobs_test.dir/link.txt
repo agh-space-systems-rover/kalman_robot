@@ -1,1 +1,0 @@
-/usr/bin/c++ CMakeFiles/cobs_test.dir/test/cobs_test.cpp.o -o cobs_test  gtest/libgtest_main.a gtest/libgtest.a libkalman_arc_cobs.a -pthread 

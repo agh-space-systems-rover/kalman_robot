@@ -1,8 +1,0 @@
-kalman_arm2::TwistIK;lib/libtwist_ik_node.so
-kalman_arm2::PoseIK;lib/libpose_ik_node.so
-kalman_arm2::GotoJointPose;lib/libgoto_joint_pose_node.so
-kalman_arm2::PanelLayout;lib/libpanel_layout_node.so
-kalman_arm2::PanelTracker;lib/libpanel_tracker_node.so
-kalman_arm2::PanelRectifier;lib/libpanel_rectifier_node.so
-kalman_arm2::PanelClickMarker;lib/libpanel_click_marker_node.so
-kalman_arm2::BTPanel;lib/libbt_panel_node.so

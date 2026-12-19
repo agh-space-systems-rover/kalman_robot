@@ -1,9 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_spacenav/CMakeFiles/uninstall.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_spacenav/CMakeFiles/kalman_spacenav_uninstall.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_spacenav/CMakeFiles/test.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_spacenav/CMakeFiles/edit_cache.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_spacenav/CMakeFiles/rebuild_cache.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_spacenav/CMakeFiles/list_install_components.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_spacenav/CMakeFiles/install.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_spacenav/CMakeFiles/install/local.dir
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_spacenav/CMakeFiles/install/strip.dir

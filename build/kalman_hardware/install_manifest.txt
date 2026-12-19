@@ -1,3 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_hardware/lib/librgbd_filter_node.so
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_hardware/share/kalman_hardware/cmake/kalman_hardware-targetsExport.cmake
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/install/kalman_hardware/share/kalman_hardware/cmake/kalman_hardware-targetsExport-noconfig.cmake

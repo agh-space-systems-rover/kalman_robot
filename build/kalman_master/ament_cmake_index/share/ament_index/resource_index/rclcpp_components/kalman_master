@@ -1,2 +1,0 @@
-kalman_master::ArmTwistDriver;lib/libarm_twist_driver_node.so
-kalman_master::RfidDriver;lib/librfid_driver_node.so

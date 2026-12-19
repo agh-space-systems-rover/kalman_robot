@@ -1,3 +1,0 @@
-
-string content
-bool success

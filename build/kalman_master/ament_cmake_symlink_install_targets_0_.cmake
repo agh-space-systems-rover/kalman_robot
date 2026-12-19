@@ -1,1 +1,0 @@
-ament_cmake_symlink_install_targets("TARGET_FILES" "/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_master/arm_twist_driver" "TARGETS" "arm_twist_driver" "DESTINATION" "lib/kalman_master")
