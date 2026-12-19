@@ -1,1 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_interfaces/rosidl_typesupport_introspection_c/kalman_interfaces/srv/detail/set_ueuos_effect__rosidl_typesupport_introspection_c.h

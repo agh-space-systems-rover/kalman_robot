@@ -1,1 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/vendor/bio_ik/include/bio_ik/goal_types.h

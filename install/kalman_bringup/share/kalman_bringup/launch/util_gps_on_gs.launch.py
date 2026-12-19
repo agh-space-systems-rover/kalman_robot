@@ -1,1 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/kalman_bringup/launch/util_gps_on_gs.launch.py

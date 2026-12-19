@@ -1,1 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_interfaces/rosidl_generator_c/kalman_interfaces/action/arm_goto_joint_pose.h

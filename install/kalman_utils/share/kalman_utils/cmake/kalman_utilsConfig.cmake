@@ -1,1 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_utils/ament_cmake_core/kalman_utilsConfig.cmake

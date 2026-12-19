@@ -1,1 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/kalman_slam/kalman_slam/fiducial_odometry_node.py

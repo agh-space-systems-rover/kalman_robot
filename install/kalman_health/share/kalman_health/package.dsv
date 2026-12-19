@@ -1,8 +1,0 @@
-source;share/kalman_health/hook/cmake_prefix_path.ps1
-source;share/kalman_health/hook/cmake_prefix_path.dsv
-source;share/kalman_health/hook/cmake_prefix_path.sh
-source;share/kalman_health/local_setup.bash
-source;share/kalman_health/local_setup.dsv
-source;share/kalman_health/local_setup.ps1
-source;share/kalman_health/local_setup.sh
-source;share/kalman_health/local_setup.zsh

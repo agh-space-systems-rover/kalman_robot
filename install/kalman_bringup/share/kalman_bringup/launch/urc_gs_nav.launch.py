@@ -1,1 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/kalman_bringup/launch/urc_gs_nav.launch.py

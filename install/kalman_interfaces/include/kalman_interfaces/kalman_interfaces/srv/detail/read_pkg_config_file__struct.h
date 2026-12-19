@@ -1,1 +1,0 @@
-/home/seweryn/dev/space_systems/kalman_ws/src/kalman_robot/build/kalman_interfaces/rosidl_generator_c/kalman_interfaces/srv/detail/read_pkg_config_file__struct.h
