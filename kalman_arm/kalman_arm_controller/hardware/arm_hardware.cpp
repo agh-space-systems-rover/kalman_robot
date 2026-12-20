@@ -244,9 +244,8 @@ return_type ArmSystem::write_joint_commands() {
 
 void ArmSystem::zero_commands() {
 	std::fill(joint_velocities_command_.begin(), joint_velocities_command_.end(), 0.0);
-	std::fill(last_vel_cmd_.begin(), last_vel_cmd_.end(), 0.0);
 	joint_position_command_ = joint_position_;
-	last_vel_change_time_   = std::chrono::steady_clock::now();
+	last_vel_change_time_ = std::chrono::steady_clock::now() - VEL_CMD_TIMEOUT - std::chrono::milliseconds(1);
 }
 
 CallbackReturn ArmSystem::on_activate(const rclcpp_lifecycle::State &) {
