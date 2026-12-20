@@ -15,8 +15,8 @@ const std::string CAN_INTERFACE      = "can0";
 const std::string CONTROL_TYPE_TOPIC = "/change_control_type";
 
 constexpr auto STATUS_TIMEOUT  = std::chrono::milliseconds(300);
-constexpr auto VEL_CMD_TIMEOUT = std::chrono::milliseconds(250);
-constexpr double VEL_EPS       = 1e-5;
+constexpr auto VEL_CMD_TIMEOUT = std::chrono::milliseconds(300);
+constexpr double VEL_EPS       = 1e-4;
 
 
 namespace kalman_arm_controller {
