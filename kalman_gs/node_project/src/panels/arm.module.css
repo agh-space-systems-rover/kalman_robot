@@ -64,9 +64,6 @@
 }
 
 .scale-value {
-  /* Fixed width so the readout keeps a constant size regardless of how many
-     digits it shows (e.g. 35 -> 350 -> 1000). tabular-nums keeps individual
-     digits aligned so the number itself does not jitter. */
   flex: 0 0 auto;
   width: 4ch;
   margin-left: 20px;
