@@ -68,9 +68,6 @@ export function ArmStatus({ editMode, onPoseSaved }: ArmStatusProps) {
     };
   }, [rerender]);
 
-  // Commit handlers read the value straight from the input element instead of
-  // component state, so a released slider always publishes the value the user
-  // actually selected (avoids stale-closure / render-timing races).
   const handleLinearScaleChange = (e: React.SyntheticEvent<HTMLInputElement>) => {
     const value = parseFloat(e.currentTarget.value);
     if (!isNaN(value) && value >= 0 && value <= 1) {
