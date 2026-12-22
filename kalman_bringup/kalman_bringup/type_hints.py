@@ -116,6 +116,13 @@ class Health(TypedDict):
     pass
 
 
+class Input(TypedDict):
+    gamepad_ids: str
+    "Space-separated IDs of the joystick devices in /dev/input to read gamepads from. Empty disables gamepads."
+    spacenav: Literal["false", "true"]
+    "Start the SpaceMouse driver. Valid choices are: ['true', 'false']"
+
+
 class Master(TypedDict):
     mode: Literal["arm", "gs", "pc"]
     "On what hardware is this module being run? Available modes: gs, pc, arm. Valid choices are: ['gs', 'pc', 'arm']"
@@ -152,10 +159,6 @@ class Slam(TypedDict):
     "Space-separated IDs of the depth cameras to use for SLAM."
 
 
-class Spacenav(TypedDict):
-    pass
-
-
 class Supervisor(TypedDict):
     aruco_rgbd_ids: str
     "Space-separated IDs of the depth cameras that were configured in kalman_aruco."
@@ -181,8 +184,8 @@ class UnitySim(TypedDict):
 
 
 class Wheels(TypedDict):
-    joy: Literal["", "arduino", "gamepad"]
-    "Joy device to use for headless driving. Choose 'gamepad' or 'arduino'. Empty disables headless teleop. Valid choices are: ['', 'gamepad', 'arduino']"
+    joy: Literal["", "arduino"]
+    "Joy device to use for headless driving. Choose 'arduino'. Empty disables headless teleop. Gamepads are handled by kalman_input. Valid choices are: ['', 'arduino']"
 
 
 class Yolo(TypedDict):
@@ -215,6 +218,8 @@ class BringupConfig(TypedDict):
     "drivers, tools and launch scripts for the physical hardware onboard; Only to be run separately from the simulation on a physical robot."
     health: Health
     "package to monitor topics"
+    input: Input
+    "operator input devices; Gamepad control of the wheels, arm and drill that works without the ground station, and the SpaceMouse driver."
     master: Master
     "driver for our custom Master device"
     nav2: Nav2
@@ -223,8 +228,6 @@ class BringupConfig(TypedDict):
     "Launch files and configs for RViz"
     slam: Slam
     "configuration + launch files for robot_localization and RTAB-Map"
-    spacenav: Spacenav
-    "Launch files and scripts for the SpaceMouse."
     supervisor: Supervisor
     "Manages autonomous navigation missions."
     unity_sim: UnitySim
