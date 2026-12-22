@@ -1,0 +1,5 @@
+/**:
+  ros__parameters:
+    timeout: 0.5 # Gamepads that did not publish for this long are disconnected.
+    rotation_speed: 1.57
+    turn_radius: 0.75

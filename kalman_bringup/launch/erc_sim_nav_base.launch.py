@@ -12,6 +12,7 @@ def generate_launch_description():
                 "configs": "autonomy",
             },
             "gs": {},
+            "input": {},
             "wheels": {},
         }
     )

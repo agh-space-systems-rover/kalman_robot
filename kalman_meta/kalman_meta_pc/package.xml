@@ -14,6 +14,7 @@
   <depend>kalman_clouds</depend>
   <depend>kalman_description</depend>
   <depend>kalman_hardware</depend>
+  <depend>kalman_input</depend>
   <depend>kalman_interfaces</depend>
   <depend>kalman_master</depend>
   <depend>kalman_nav2</depend>

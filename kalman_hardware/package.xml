@@ -26,7 +26,7 @@
   <exec_depend>phidgets_spatial</exec_depend>
   <exec_depend>imu_tools</exec_depend>
   <exec_depend>nmea_navsat_driver</exec_depend>
-  <exec_depend>python3-transforms3d</exec_depend>
+  <exec_depend>python3-transforms3d</exec_depend> <!-- required by nmea_navsat_driver -->
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-matplotlib</exec_depend>
 
