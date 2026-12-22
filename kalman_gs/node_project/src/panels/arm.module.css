@@ -6,6 +6,7 @@
   justify-content: center;
   user-select: none;
   flex-direction: row;
+  overflow-y: auto;
 }
 
 .status {
@@ -63,9 +64,13 @@
 }
 
 .scale-value {
-  flex: 1;
+  flex: 0 0 auto;
+  width: 4ch;
   margin-left: 20px;
   font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .scale-value-holder {
@@ -186,8 +191,8 @@ input[type='range']::-moz-range-track {
   display: flex;
   flex-direction: row;
   gap: 30px;
-  height: 500px;
   align-items: stretch;
+  margin-bottom: .5em;
 }
 .pose-requester {
   display: flex;
