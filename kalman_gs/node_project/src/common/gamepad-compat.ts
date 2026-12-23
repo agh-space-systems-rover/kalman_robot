@@ -85,80 +85,6 @@ const inputChromium: GamepadInputMap = {
   'y-button': xInputFirefox['x-button']
 };
 const initializedTriggers = new Map<Gamepad, Map<GamepadInput, boolean>>();
-const stickCalibrationOffsets = new Map<string, Partial<Record<'left-x' | 'left-y' | 'right-x' | 'right-y', number>>>();
-const stickCalibrationSamples = new Map<string, Partial<Record<'left-x' | 'left-y' | 'right-x' | 'right-y', number[]>>>();
-const stickCalibrationSamplesNeeded = 6;
-const stickCalibrationNeutralLimit = 0.035;
-const stickCalibrationStabilityLimit = 0.015;
-const stickCalibrationInputs: Array<'left-x' | 'left-y' | 'right-x' | 'right-y'> = [
-  'left-x',
-  'left-y',
-  'right-x',
-  'right-y',
-];
-
-function getGamepadInputMap(pad: Gamepad): GamepadInputMap {
-  const xInput = pad.buttons.length === 17;
-  const chromium = pad.axes.length === 4;
-  if (chromium) return inputChromium;
-  return xInput ? xInputFirefox : directInputFirefox;
-}
-
-function readRawGamepadInput(pad: Gamepad, input: GamepadInput): number {
-  const mapping = getGamepadInputMap(pad);
-  const { index, axis, remap } = mapping[input];
-  let value = axis ? pad.axes[index] : pad.buttons[index]?.value || 0;
-  if (remap) value = remap(value);
-  return value;
-}
-
-function calibrateGamepad(pad: Gamepad): void {
-  const offsets = stickCalibrationOffsets.get(pad.id);
-  if (offsets && stickCalibrationInputs.every((input) => offsets[input] !== undefined)) return;
-
-  const samples = stickCalibrationSamples.get(pad.id) || {};
-  for (const input of stickCalibrationInputs) {
-    const inputSamples = samples[input] || [];
-    inputSamples.push(readRawGamepadInput(pad, input));
-    if (inputSamples.length > stickCalibrationSamplesNeeded) inputSamples.shift();
-    samples[input] = inputSamples;
-  }
-  stickCalibrationSamples.set(pad.id, samples);
-
-  const nextOffsets = offsets || {};
-  for (const input of stickCalibrationInputs) {
-    if (nextOffsets[input] !== undefined) continue;
-    const inputSamples = samples[input] || [];
-    if (inputSamples.length < stickCalibrationSamplesNeeded) continue;
-
-    const mean = inputSamples.reduce((sum, value) => sum + value, 0) / inputSamples.length;
-    const spread = Math.max(...inputSamples) - Math.min(...inputSamples);
-    if (Math.abs(mean) <= stickCalibrationNeutralLimit && spread <= stickCalibrationStabilityLimit) {
-      nextOffsets[input] = mean;
-    }
-  }
-  stickCalibrationOffsets.set(pad.id, nextOffsets);
-}
-
-function clearGamepadCalibration(padId: string): void {
-  stickCalibrationOffsets.delete(padId);
-  stickCalibrationSamples.delete(padId);
-}
-
-function isGamepadCalibrationComplete(padId: string): boolean {
-  const offsets = stickCalibrationOffsets.get(padId);
-  return !!offsets && stickCalibrationInputs.every((input) => offsets[input] !== undefined);
-}
-
-function recalibrateGamepad(pad: Gamepad): void {
-  clearGamepadCalibration(pad.id);
-}
-
-function getGamepadCalibration(padId: string): Partial<Record<'left-x' | 'left-y' | 'right-x' | 'right-y', number>> | null {
-  const offsets = stickCalibrationOffsets.get(padId);
-  if (!offsets) return null;
-  return { ...offsets };
-}
 
 function readGamepad(pad: Gamepad, input: GamepadInput): number {
   // Determine XInput or DirectInput.
@@ -186,17 +112,6 @@ function readGamepad(pad: Gamepad, input: GamepadInput): number {
   }
   if (remap) {
     value = remap(value);
-  }
-
-  if (
-    input === 'left-x' ||
-    input === 'left-y' ||
-    input === 'right-x' ||
-    input === 'right-y'
-  ) {
-    if (!isGamepadCalibrationComplete(pad.id)) return 0;
-    const offset = stickCalibrationOffsets.get(pad.id)?.[input];
-    if (offset !== undefined) value -= offset;
   }
 
   // Set triggers to zero until they were moved from 0.5.
@@ -229,4 +144,4 @@ function readGamepad(pad: Gamepad, input: GamepadInput): number {
   return value;
 }
 
-export { GamepadInput, readGamepad, calibrateGamepad, clearGamepadCalibration, recalibrateGamepad, getGamepadCalibration, isGamepadCalibrationComplete };
+export { GamepadInput, readGamepad };
